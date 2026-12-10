@@ -4,3 +4,6 @@ td
 td_*
 libtdjson.so.*
 *.md
+!docs/SYLPHIRA-ATLAS.md
+__pycache__/
+*.pyc

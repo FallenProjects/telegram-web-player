@@ -53,6 +53,7 @@ func LoadModules(c *gotdbot.Client, cancelCleanup func(int64)) {
 	register("help", helpHandler)
 	register("ping", pingHandler)
 	register("play", playHandler)
+	register("vplay", vPlayHandler)
 	register("p", playHandler)
 	register("fplay", fPlayHandler)
 	register("fp", fPlayHandler)

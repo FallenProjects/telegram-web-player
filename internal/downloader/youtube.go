@@ -35,7 +35,7 @@ type youTubeData struct {
 }
 
 var youtubePatterns = map[string]*regexp.Regexp{
-	"youtube":   regexp.MustCompile(`(?i)^(?:https?://)?(?:www\.)?youtube\.com/.*`),
+	"youtube":   regexp.MustCompile(`(?i)^(?:https?://)?(?:www\.|m\.)?youtube\.com/.*`),
 	"youtu_be":  regexp.MustCompile(`(?i)^(?:https?://)?(?:www\.)?youtu\.be/.*`),
 	"yt_music":  regexp.MustCompile(`(?i)^(?:https?://)?music\.youtube\.com/.*`),
 	"yt_shorts": regexp.MustCompile(`(?i)^(?:https?://)?(?:www\.)?youtube\.com/shorts/.*`),
@@ -164,6 +164,11 @@ func (y *youTubeData) getTrack() (*utils.TrackInfo, error) {
 
 // downloadTrack handles the download of a track from YouTube.
 func (y *youTubeData) downloadTrack(info *utils.TrackInfo, video bool) (string, error) {
+	if video {
+		if err := ValidateVideoSource(info.Platform, info.URL, info.Id); err != nil {
+			return "", err
+		}
+	}
 	if !video && info.CdnURL != "" {
 		return info.CdnURL, nil
 	}
@@ -179,12 +184,18 @@ func (y *youTubeData) downloadTrack(info *utils.TrackInfo, video bool) (string, 
 
 // buildYtdlpParams constructs the command-line parameters for yt-dlp to download media.
 func (y *youTubeData) buildYtdlpParams(videoID string, video bool) ([]string, string) {
-	outputTemplate := filepath.Join(config.DownloadsDir, "%(id)s.%(ext)s")
+	mode := "audio"
+	if video {
+		mode = "video"
+	}
+	// Separate even intermediary/partial files: both modes may otherwise use WebM/MP4.
+	outputTemplate := filepath.Join(config.DownloadsDir, "%(id)s-"+mode+".%(ext)s")
 	var cookieFile string
 
 	params := []string{
 		"yt-dlp",
 		"--no-warnings",
+		"--no-playlist",
 		"--quiet",
 		"--geo-bypass",
 		"--retries", "2",
@@ -204,7 +215,7 @@ func (y *youTubeData) buildYtdlpParams(videoID string, video bool) ([]string, st
 	}
 
 	if video {
-		formatSelector := "bestvideo[height<=720]+bestaudio/best[height<=720]"
+		formatSelector := "bestvideo[ext=mp4][vcodec^=avc1][height<=720]+bestaudio[ext=m4a]/best[ext=mp4][vcodec^=avc1][acodec!=none][height<=720]"
 		params = append(params, "-f", formatSelector, "--merge-output-format", "mp4")
 	} else {
 		params = append(params, "-f", "bestaudio[ext=m4a]/bestaudio")

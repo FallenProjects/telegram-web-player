@@ -462,7 +462,7 @@ func playerCacheFromTrack(track *TrackData, user string) *utils.PlayerCache {
 	if platform == "" {
 		platform = utils.YouTube
 	}
-	return &utils.PlayerCache{URL: url, Name: track.Title, User: user, Thumbnail: track.Thumbnail, TrackID: track.ID, Duration: track.Duration, Channel: track.Artist, Platform: platform}
+	return &utils.PlayerCache{URL: url, Name: track.Title, User: user, Thumbnail: track.Thumbnail, TrackID: track.ID, Duration: track.Duration, Channel: track.Artist, Platform: platform, IsVideo: track.IsVideo}
 }
 
 func collectionTracks(tracks []*TrackData, user string) []*utils.PlayerCache {
@@ -836,10 +836,10 @@ func handleClientMessage(bot *td.Client, client *Client, msg ClientMessage) {
 
 		var saveCache *utils.PlayerCache
 		if msg.Track != nil && msg.Track.ID != "" {
-			if _track := cache.ChatCache.GetTrackIfExists(client.RoomID, msg.Track.ID); _track != nil {
+			if _track := cache.ChatCache.GetTrackIfExists(client.RoomID, msg.Track.ID, msg.Track.IsVideo); _track != nil {
 				if msg.Type == "play_collection" {
 					current := cache.ChatCache.GetPlayingTrack(client.RoomID)
-					if current != nil && current.TrackID == msg.Track.ID {
+					if current != nil && current.TrackID == msg.Track.ID && current.IsVideo == msg.Track.IsVideo {
 						SetPlaybackSequence(bot, client.RoomID, collectionTracks(msg.Tracks[1:], getClientUserName(client)), true)
 						if bot != nil {
 							HubInstance.BroadcastRoomState(bot, client.RoomID)
@@ -872,7 +872,7 @@ func handleClientMessage(bot *td.Client, client *Client, msg ClientMessage) {
 				sendError(client, "Song not found in playlist.")
 				return
 			}
-			if _track := cache.ChatCache.GetTrackIfExists(client.RoomID, found.TrackID); _track != nil {
+			if _track := cache.ChatCache.GetTrackIfExists(client.RoomID, found.TrackID, false); _track != nil {
 				sendError(client, "Track is already in queue or playing.")
 				return
 			}
@@ -898,7 +898,7 @@ func handleClientMessage(bot *td.Client, client *Client, msg ClientMessage) {
 				return
 			}
 			song := searchResult.Results[0]
-			if _track := cache.ChatCache.GetTrackIfExists(client.RoomID, song.Id); _track != nil {
+			if _track := cache.ChatCache.GetTrackIfExists(client.RoomID, song.Id, false); _track != nil {
 				sendError(client, "Track is already in queue or playing.")
 				return
 			}
@@ -1420,7 +1420,7 @@ func handleClientMessage(bot *td.Client, client *Client, msg ClientMessage) {
 			if len(selected) >= maxCollectionTracks {
 				break
 			}
-			if _track := cache.ChatCache.GetTrackIfExists(client.RoomID, song.TrackID); _track != nil {
+			if _track := cache.ChatCache.GetTrackIfExists(client.RoomID, song.TrackID, false); _track != nil {
 				continue
 			}
 			if song.TrackID == "" || song.Duration > config.SongDurationLimit {

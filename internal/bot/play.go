@@ -30,6 +30,13 @@ func playHandler(c *td.Client, m *td.Message) error {
 	return handlePlay(c, m, false)
 }
 
+func vPlayHandler(c *td.Client, m *td.Message) error {
+	if !playMode(c, m) {
+		return td.EndGroups
+	}
+	return handlePlayMode(c, m, false, true)
+}
+
 func fPlayHandler(c *td.Client, m *td.Message) error {
 	if !adminMode(c, m) {
 		return td.EndGroups
@@ -39,6 +46,10 @@ func fPlayHandler(c *td.Client, m *td.Message) error {
 }
 
 func handlePlay(c *td.Client, m *td.Message, force bool) error {
+	return handlePlayMode(c, m, force, false)
+}
+
+func handlePlayMode(c *td.Client, m *td.Message, force, video bool) error {
 	chatID := m.ChatId
 
 	isReply := m.ReplyToMessageID() != 0
@@ -59,6 +70,11 @@ func handlePlay(c *td.Client, m *td.Message, force bool) error {
 
 	input := coalesce(url, args)
 
+	if video && strings.Contains(input, "://") && !downloader.IsYouTubeURL(input) && !utils.TelegramMessageRegex.MatchString(input) {
+		_, err := m.ReplyText(c, downloader.UnsupportedVideoSource, nil)
+		return err
+	}
+
 	if strings.HasPrefix(input, "tgpl_") {
 		playlist, err := db.Instance.GetPlaylist(input)
 		if err != nil {
@@ -78,7 +94,7 @@ func handlePlay(c *td.Client, m *td.Message, force bool) error {
 			return td.EndGroups
 		}
 
-		return handleMultipleTracks(c, m, updater, tracks, chatID, force)
+		return handleMultipleTracks(c, m, updater, tracks, chatID, force, video)
 	}
 
 	if match := utils.TelegramMessageRegex.FindStringSubmatch(input); match != nil {
@@ -95,6 +111,10 @@ func handlePlay(c *td.Client, m *td.Message, force bool) error {
 	}
 
 	if url == "" && args == "" && (!isReply || !isValidMedia(rMsg)) {
+		if video {
+			_, err := m.ReplyText(c, "Usage: /vplay [YouTube URL or search]. You can also reply to a Telegram video or video note. Video uses the same play permissions as /play.", nil)
+			return err
+		}
 		if !force && !isReply && !m.IsPrivate() && m.SenderID() > 0 && !cache.ChatCache.IsActive(chatID) {
 			if _, adminErr := cache.GetUserAdmin(c, chatID, m.SenderID(), false); adminErr == nil {
 				tracks := getProfileTracks(c, m.SenderID())
@@ -103,7 +123,7 @@ func handlePlay(c *td.Client, m *td.Message, force bool) error {
 					if sendErr != nil {
 						return sendErr
 					}
-					return handleMultipleTracks(c, m, updater, tracks, chatID, false)
+					return handleMultipleTracks(c, m, updater, tracks, chatID, false, false)
 				}
 			}
 		}
@@ -118,7 +138,7 @@ func handlePlay(c *td.Client, m *td.Message, force bool) error {
 	}
 
 	if isReply && isValidMedia(rMsg) {
-		return handleMedia(c, m, updater, rMsg, chatID, force)
+		return handleMedia(c, m, updater, rMsg, chatID, force, video)
 	}
 
 	wrapper := downloader.NewDlWrapper(input)
@@ -140,13 +160,30 @@ func handlePlay(c *td.Client, m *td.Message, force bool) error {
 			return td.EndGroups
 		}
 
-		return handleUrl(c, m, updater, trackInfo, chatID, force)
+		return handleUrl(c, m, updater, trackInfo, chatID, force, video)
 	}
 
-	return handleTextSearch(c, m, updater, wrapper, chatID, force)
+	return handleTextSearch(c, m, updater, wrapper, chatID, force, video)
 }
 
-func handleMedia(c *td.Client, m *td.Message, updater *td.Message, dlMsg *td.Message, chatId int64, force bool) error {
+func isVideoMedia(m *td.Message) bool {
+	if m == nil {
+		return false
+	}
+	switch media := m.Content.(type) {
+	case *td.MessageVideo:
+		return media.Video != nil
+	case *td.MessageVideoNote:
+		return media.VideoNote != nil
+	}
+	return false
+}
+
+func handleMedia(c *td.Client, m *td.Message, updater *td.Message, dlMsg *td.Message, chatId int64, force, video bool) error {
+	if video && !isVideoMedia(dlMsg) {
+		_, err := updater.EditText(c, downloader.UnsupportedVideoSource, nil)
+		return err
+	}
 	file, fileName := getFile(dlMsg)
 	if file == nil {
 		_, err := updater.EditText(c, "No valid media found in the message.", nil)
@@ -162,7 +199,7 @@ func handleMedia(c *td.Client, m *td.Message, updater *td.Message, dlMsg *td.Mes
 	}
 
 	fileId := dlMsg.RemoteFileID()
-	if _track := cache.ChatCache.GetTrackIfExists(chatId, fileId); _track != nil {
+	if _track := cache.ChatCache.GetTrackIfExists(chatId, fileId, video); _track != nil {
 		_, err := updater.EditText(c, "Track already in queue or playing.", nil)
 		return err
 	}
@@ -203,7 +240,7 @@ func handleMedia(c *td.Client, m *td.Message, updater *td.Message, dlMsg *td.Mes
 	}
 
 	saveCache := utils.PlayerCache{
-		URL: linkURL, Name: fileName, User: firstName(c, m), TrackID: fileId,
+		URL: linkURL, Name: fileName, User: firstName(c, m), TrackID: fileId, IsVideo: video,
 		Duration: dur, Platform: utils.Telegram, Channel: artist, Thumbnail: webapp.TelegramThumbnail(thumbnail, mini),
 	}
 
@@ -229,7 +266,7 @@ func handleMedia(c *td.Client, m *td.Message, updater *td.Message, dlMsg *td.Mes
 	return webapp.PlayTrackWithMessage(c, updater, chatId, &saveCache)
 }
 
-func handleTextSearch(c *td.Client, m *td.Message, updater *td.Message, wrapper *downloader.DlWrapper, chatId int64, force bool) error {
+func handleTextSearch(c *td.Client, m *td.Message, updater *td.Message, wrapper *downloader.DlWrapper, chatId int64, force, video bool) error {
 	searchResult, err := wrapper.Search()
 	if err != nil {
 		c.Logger.Warnf("play: search failed chat_id=%d: %v", chatId, err)
@@ -243,28 +280,34 @@ func handleTextSearch(c *td.Client, m *td.Message, updater *td.Message, wrapper 
 	}
 
 	song := searchResult.Results[0]
-	if _track := cache.ChatCache.GetTrackIfExists(chatId, song.Id); _track != nil {
+	if _track := cache.ChatCache.GetTrackIfExists(chatId, song.Id, video); _track != nil {
 		_, err := updater.EditText(c, "Track already in queue or playing.", nil)
 		return err
 	}
 
-	return handleSingleTrack(c, m, updater, song, "", chatId, force)
+	return handleSingleTrack(c, m, updater, song, "", chatId, force, video)
 }
 
-func handleUrl(c *td.Client, m *td.Message, updater *td.Message, trackInfo *utils.PlatformTracks, chatId int64, force bool) error {
+func handleUrl(c *td.Client, m *td.Message, updater *td.Message, trackInfo *utils.PlatformTracks, chatId int64, force, video bool) error {
 	if len(trackInfo.Results) == 1 {
 		track := trackInfo.Results[0]
-		if _track := cache.ChatCache.GetTrackIfExists(chatId, track.Id); _track != nil {
+		if _track := cache.ChatCache.GetTrackIfExists(chatId, track.Id, video); _track != nil {
 			_, err := updater.EditText(c, "Track already in queue or playing.", nil)
 			return err
 		}
-		return handleSingleTrack(c, m, updater, track, "", chatId, force)
+		return handleSingleTrack(c, m, updater, track, "", chatId, force, video)
 	}
 
-	return handleMultipleTracks(c, m, updater, trackInfo.Results, chatId, force)
+	return handleMultipleTracks(c, m, updater, trackInfo.Results, chatId, force, video)
 }
 
-func handleSingleTrack(c *td.Client, m *td.Message, updater *td.Message, song utils.GetUrlTrack, filePath string, chatId int64, force bool) error {
+func handleSingleTrack(c *td.Client, m *td.Message, updater *td.Message, song utils.GetUrlTrack, filePath string, chatId int64, force, video bool) error {
+	if video {
+		if err := downloader.ValidateVideoSource(song.Platform, song.Url, song.Id); err != nil {
+			_, err = updater.EditText(c, err.Error(), nil)
+			return err
+		}
+	}
 	if song.Duration > config.SongDurationLimit {
 		_, err := updater.EditText(c, fmt.Sprintf("Sorry, song exceeds max duration of %d minutes.", config.SongDurationLimit/60), nil)
 		return err
@@ -273,7 +316,7 @@ func handleSingleTrack(c *td.Client, m *td.Message, updater *td.Message, song ut
 	saveCache := utils.PlayerCache{
 		URL: song.Url, Name: song.Title, User: firstName(c, m), FilePath: filePath,
 		Thumbnail: song.Thumbnail, TrackID: song.Id, Duration: song.Duration, Channel: song.Channel, Views: song.Views,
-		Platform: song.Platform,
+		Platform: song.Platform, IsVideo: video,
 	}
 
 	if queued, err := enqueueTrack(c, updater, chatId, &saveCache, force); queued {
@@ -295,12 +338,22 @@ func handleSingleTrack(c *td.Client, m *td.Message, updater *td.Message, song ut
 	return webapp.PlayTrackWithMessage(c, updater, chatId, &saveCache)
 }
 
-func handleMultipleTracks(c *td.Client, m *td.Message, updater *td.Message, tracks []utils.GetUrlTrack, chatId int64, force bool) error {
+func handleMultipleTracks(c *td.Client, m *td.Message, updater *td.Message, tracks []utils.GetUrlTrack, chatId int64, force, video bool) error {
 	if len(tracks) == 0 {
 		_, err := updater.EditText(c, "No tracks found.", nil)
 		return err
 	}
 
+	// Reject unsupported collections before mutating the queue, rather than silently
+	// turning video requests into audio for some tracks.
+	if video {
+		for _, track := range tracks {
+			if err := downloader.ValidateVideoSource(track.Platform, track.Url, track.Id); err != nil {
+				_, err = updater.EditText(c, err.Error(), nil)
+				return err
+			}
+		}
+	}
 	queueHeader := "<u><b>Added to Queue:</b></u>\n<blockquote expandable>\n"
 	var tracksToAdd []*utils.PlayerCache
 	var skippedTracks []string
@@ -314,7 +367,7 @@ func handleMultipleTracks(c *td.Client, m *td.Message, updater *td.Message, trac
 		saveCache := &utils.PlayerCache{
 			Name: track.Title, TrackID: track.Id, Duration: track.Duration,
 			Thumbnail: track.Thumbnail, User: firstName(c, m), Platform: track.Platform,
-			URL: track.Url, Channel: track.Channel, Views: track.Views,
+			URL: track.Url, Channel: track.Channel, Views: track.Views, IsVideo: video,
 		}
 		tracksToAdd = append(tracksToAdd, saveCache)
 	}
@@ -386,7 +439,7 @@ func handleMultipleTracks(c *td.Client, m *td.Message, updater *td.Message, trac
 
 	_, err := updater.EditText(c, fullMessage, &td.EditMessageTextOpts{
 		ParseMode:             "HTML",
-		ReplyMarkup:           utils.QueueMarkup(tracksToAdd[0].TrackID, c.Me().Usernames.EditableUsername, chatId),
+		ReplyMarkup:           utils.QueueMarkup(tracksToAdd[0].TrackID, c.Me().Usernames.EditableUsername, chatId, tracksToAdd[0].IsVideo),
 		DisableWebPagePreview: true,
 	})
 
@@ -424,7 +477,7 @@ func enqueueTrack(c *td.Client, updater *td.Message, chatId int64, saveCache *ut
 			qLen, title, utils.SecToMin(saveCache.Duration), escUser,
 		)
 		_, err := updater.EditText(c, queueInfo, &td.EditMessageTextOpts{
-			ReplyMarkup:           utils.QueueMarkup(saveCache.TrackID, c.Me().Usernames.EditableUsername, chatId),
+			ReplyMarkup:           utils.QueueMarkup(saveCache.TrackID, c.Me().Usernames.EditableUsername, chatId, saveCache.IsVideo),
 			ParseMode:             "HTML",
 			DisableWebPagePreview: true,
 		})

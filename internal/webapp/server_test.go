@@ -18,8 +18,8 @@ func TestPublicPages(t *testing.T) {
 		handler http.HandlerFunc
 		title   string
 	}{
-		{"/", ServeHomeHTML, "SyncTune · Music for Telegram"},
-		{"/privacy", ServePrivacyHTML, "Privacy policy · SyncTune"},
+		{"/", ServeHomeHTML, "Sylphira Music · Music for Telegram"},
+		{"/privacy", ServePrivacyHTML, "Privacy policy · Sylphira Music"},
 	} {
 		t.Run(tc.path, func(t *testing.T) {
 			response := httptest.NewRecorder()

@@ -148,13 +148,17 @@ func AddMeMarkup(username string) *gotdbot.ReplyMarkupInlineKeyboard {
 	}
 }
 
-func PlayNowButton(trackID string) gotdbot.InlineKeyboardButton {
-	return cb("Play Now", PlayNowCallbackData(trackID), gotdbot.ButtonStyleDanger{})
+func PlayNowButton(trackID string, video ...bool) gotdbot.InlineKeyboardButton {
+	return cb("Play Now", PlayNowCallbackData(trackID, video...), gotdbot.ButtonStyleDanger{})
 }
 
 // PlayNowCallbackData keeps Telegram remote file IDs within the 64-byte callback
 // limit without changing the original IDs needed for downloading queued files.
-func PlayNowCallbackData(trackID string) string {
+func PlayNowCallbackData(trackID string, video ...bool) string {
+	if len(video) > 0 && video[0] {
+		hash := sha256.Sum256([]byte("video:" + trackID))
+		return "play_now_video_hash_" + base64.RawURLEncoding.EncodeToString(hash[:])
+	}
 	data := "play_now_" + trackID
 	if len(data) <= 64 {
 		return data
@@ -168,10 +172,10 @@ func webAppButton(botUsername string, chatID int64) gotdbot.InlineKeyboardButton
 	return url("Web Player", webAppURL, gotdbot.ButtonStylePrimary{})
 }
 
-func QueueMarkup(trackID, botUsername string, chatId int64) *gotdbot.ReplyMarkupInlineKeyboard {
+func QueueMarkup(trackID, botUsername string, chatId int64, video ...bool) *gotdbot.ReplyMarkupInlineKeyboard {
 	return &gotdbot.ReplyMarkupInlineKeyboard{
 		Rows: [][]gotdbot.InlineKeyboardButton{
-			{PlayNowButton(trackID), webAppButton(botUsername, chatId)},
+			{PlayNowButton(trackID, video...), webAppButton(botUsername, chatId)},
 		},
 	}
 }

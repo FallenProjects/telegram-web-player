@@ -1,6 +1,6 @@
 <div align="center">
 
-<h1>🎵 Telegram Web Player</h1>
+<h1>🎵 Sylphira Music · Atlas</h1>
 
 <p>
   <b>A modern, high-performance Telegram web music player with real-time synchronized playback, built-in WebRTC Voice Chat, live room chat, personal playlists, and smart recommendations.</b>
@@ -13,36 +13,52 @@
   <a href="https://www.docker.com/">
     <img src="https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker">
   </a>
-  <a href="https://github.com/AshokShau/telegram-web-player/blob/master/LICENSE">
+  <a href="https://github.com/taslim19/telegram-web-player/blob/master/LICENSE">
     <img src="https://img.shields.io/badge/License-GPL%20v3-4bc51d?style=for-the-badge" alt="License">
   </a>
-  <a href="https://github.com/AshokShau/telegram-web-player/stargazers">
-    <img src="https://img.shields.io/github/stars/AshokShau/telegram-web-player?style=for-the-badge&color=ffd700&logo=github" alt="Stars">
+  <a href="https://github.com/taslim19/telegram-web-player/stargazers">
+    <img src="https://img.shields.io/github/stars/taslim19/telegram-web-player?style=for-the-badge&color=ffd700&logo=github" alt="Stars">
   </a>
-  <a href="https://github.com/AshokShau/telegram-web-player/network/members">
-    <img src="https://img.shields.io/github/forks/AshokShau/telegram-web-player?style=for-the-badge&color=blue&logo=github" alt="Forks">
+  <a href="https://github.com/taslim19/telegram-web-player/network/members">
+    <img src="https://img.shields.io/github/forks/taslim19/telegram-web-player?style=for-the-badge&color=blue&logo=github" alt="Forks">
   </a>
 </p>
 
 ---
 
 <p align="center">
-  <img src=".github/images/dark.png" width="100%" alt="SyncTune desktop room" />
-</p>
-
-<p align="center">
-  <sub>Browser review capture using synthetic fixture music and listeners.</sub>
+  <b>Atlas edition:</b> sage and forest surfaces, pastel music cards, bundled Roboto typography, and responsive light/dark/system appearance across the player, settings, conversations, entry screens, and public pages.
 </p>
 
 
 <p align="center">
-  Telegram Web Player delivers low-latency, ultra-synchronized web playback and voice communication for chat rooms.<br>
+  Sylphira Music delivers low-latency, ultra-synchronized web playback and voice communication for chat rooms.<br>
   Engineered with <b>Go</b>, <code>gotdbot</code> (TDLib), <b>Pion WebRTC SFU</b>, WebSockets, MongoDB, and a responsive music application.
 </p>
 
 </div>
 
 ---
+
+## Fork identity and upstream attribution
+
+This is **[Sylphira Music](https://github.com/taslim19/telegram-web-player)**, the Atlas-branded fork maintained in `taslim19/telegram-web-player`. It builds on **[Telegram Web Player by Ashok Shau](https://github.com/AshokShau/telegram-web-player)**. The original copyright, GPLv3 license, and upstream attribution are retained; see [LICENSE](./LICENSE). This fork is not an official Telegram product.
+
+The redesign preserves the existing Go server and native JavaScript architecture, playback, authentication, permissions, room access, and storage contracts. Existing `synctune:*` browser/Telegram preference keys intentionally remain compatible with previous installations; they are not product-facing branding.
+
+### Rebuild after changing the UI
+
+The server uses Go `go:embed` for `internal/webapp/static`. **Editing HTML, CSS, fonts, or JavaScript and restarting an old binary does not update the served app.** Rebuild and restart after every UI change:
+
+```bash
+# Native deployment: build, then restart your service using the new binary.
+go build -o tgweb main.go
+
+# Docker Compose deployment: rebuild the image and recreate the service.
+docker compose up -d --build
+```
+
+Keep asset cache versions in step with releases. No Node build pipeline or client framework is required by the production application.
 
 ## 🔥 Key Features
 
@@ -53,7 +69,7 @@
 - **Room presence**: The header shows connection status, listeners, chat, and voice chat. Profile contains room and playback settings.
 - **Responsive workspaces**: Desktop sidebar and queue rail; tablet queue workspace; mobile bottom navigation and compact player. Search, Library, Queue, and Profile are application workspaces.
 
-- **Unified UI**: Shared styles, grouped settings, and responsive controls across the player and public pages. Dark Neumorphic is the default, with an optional Light theme using the same components and blue controls. Settings → Appearance offers Dark/Light selection and fullscreen controls. Theme choice syncs across Telegram devices through CloudStorage where available; volume and audio preferences remain local. Mobile Telegram clients request fullscreen on launch where supported; browsers retain manual control.
+- **Atlas design system**: Sage/forest surfaces, lime actions, blue/mauve/peach cards, and locally bundled Roboto. Settings → Appearance offers System/Light/Dark selection and fullscreen controls. Public pages, profile/settings, chat/voice/listener panels, choice sheets, dialogs, and session/permission screens use the same semantic palette. Theme choice syncs through Telegram CloudStorage where available; volume and audio preferences remain local. Mobile Telegram clients request fullscreen on launch where supported; browsers retain manual control.
 
 ### 🎙️ Integrated WebRTC Voice Chat (Pion SFU)
 - **Built-in Pure Go WebRTC SFU**: Embedded Selective Forwarding Unit (`pion/webrtc v4`) handling real-time multi-user voice communication over WebRTC.
@@ -274,7 +290,7 @@ BotFather:
 Creating a new web app for @YourMusicBot.
 Please enter a title for the web app.
 
-SyncTune Player
+Sylphira Music
 
 BotFather:
 Please enter a short description of the web app.
@@ -336,7 +352,7 @@ sudo systemctl enable --now docker
 #### 2. Clone Repository & Configure Environment
 
 ```bash
-git clone https://github.com/AshokShau/telegram-web-player.git
+git clone https://github.com/taslim19/telegram-web-player.git
 cd telegram-web-player
 cp sample.env .env
 nano .env
@@ -416,7 +432,7 @@ source ~/.bashrc
 #### 2. Clone Repository & Prepare Configuration
 
 ```bash
-git clone https://github.com/AshokShau/telegram-web-player.git
+git clone https://github.com/taslim19/telegram-web-player.git
 cd telegram-web-player
 cp sample.env .env
 nano .env

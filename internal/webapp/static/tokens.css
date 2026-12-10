@@ -1,60 +1,76 @@
+@font-face {
+    font-family: Inter;
+    src: url("/static/assets/fonts/inter-variable.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+}
+
 :root {
-    color-scheme: dark;
-    --canvas: #20242c;
-    --surface: #272c35;
-    --raised: #303640;
-    --hover: #353d49;
-    --text: #f3f5f9;
-    --muted: #b0bac9;
-    --subtle: #b0bac9;
-    --line: #3a414d;
-    --accent: #79c5ff;
-    --action: #339fec;
-    --accent-text: #081e30;
-    --danger: #ffb3b5;
-    --danger-text: #3a1119;
-    --success: #a3dabd;
-    --selection: #30465b;
-    --message-self: var(--selection);
+    color-scheme: light;
+    --canvas: #e9efea;
+    --surface: #f3f6f1;
+    --raised: #ffffff;
+    --hover: #dbe5db;
+    --text: #253f36;
+    --muted: #607367;
+    --subtle: #607367;
+    --line: #cfdbd0;
+    --accent: #365a43;
+    --action: #253f36;
+    --accent-text: #f3f6e9;
+    --danger: #a53645;
+    --danger-text: #ffffff;
+    --success: #507b37;
+    --selection: #d0df81;
+    --message-self: #dce7c5;
     --section-heading: var(--muted);
-    --switch-off: #748399;
+    --switch-off: #8d9d91;
     --switch-on: var(--action);
     --glass: var(--surface);
     --glass-strong: var(--surface);
-    --glass-edge: rgb(255 255 255 / 4%);
+    --glass-edge: rgb(37 63 54 / 8%);
     --glass-blur: 0px;
     --ambient: none;
-    --player-surface: var(--canvas);
-    --control: #2b313b;
+    --player-surface: var(--atlas-dock);
+    --control: #dde6dd;
     --control-action: var(--action);
     --control-border: transparent;
-    --control-highlight: rgb(255 255 255 / 5%);
+    --control-highlight: transparent;
     --control-edge: var(--muted);
-    --range-track: #596678;
-    --shadow-control: 4px 4px 9px rgb(12 15 21 / 48%), -3px -3px 8px rgb(75 85 101 / 15%), inset 0 1px 0 var(--control-highlight);
-    --shadow-soft: 2px 3px 7px rgb(12 15 21 / 32%), -2px -2px 6px rgb(75 85 101 / 12%), inset 0 1px 0 var(--control-highlight);
-    --shadow-action: 3px 5px 12px rgb(10 17 27 / 40%), inset 0 1px 0 rgb(255 255 255 / 18%);
-    --shadow-pressed: inset 3px 3px 6px rgb(10 14 20 / 45%), inset -2px -2px 5px rgb(74 84 100 / 16%);
-    --shadow-inset: inset 3px 3px 7px rgb(11 15 22 / 40%), inset -2px -2px 5px rgb(74 84 100 / 12%);
-    --shadow-surface: 7px 8px 18px rgb(11 15 22 / 32%), -4px -4px 12px rgb(71 82 100 / 10%), inset 0 1px 0 rgb(255 255 255 / 3%);
-    --overlay: rgb(8 12 18 / 65%);
-    --overlay-selection: rgb(8 12 18 / 55%);
-    --shadow-toast: 0 8px 24px rgb(0 0 0 / 30%);
-    --shadow: 0 20px 60px rgb(5 8 14 / 60%), inset 0 1px 0 rgb(255 255 255 / 7%);
-    --radius: 18px;
+    --range-track: #a8b8a8;
+    --shadow-control: none;
+    --shadow-soft: none;
+    --shadow-action: none;
+    --shadow-pressed: none;
+    --shadow-inset: none;
+    --shadow-surface: none;
+    --overlay: rgb(21 43 34 / 38%);
+    --overlay-selection: rgb(21 43 34 / 28%);
+    --shadow-toast: 0 8px 24px rgb(21 43 34 / 12%);
+    --shadow: 0 20px 70px rgb(21 43 34 / 20%);
+    --atlas-dock: #253f36;
+    --atlas-dock-text: #f3f6ee;
+    --atlas-dock-muted: #c1d0c3;
+    --atlas-lime: #d0df81;
+    --atlas-blue: #b9cdd1;
+    --atlas-mauve: #c7b5c9;
+    --atlas-peach: #e9af88;
+    --atlas-card-text: #253f36;
+    --radius: 24px;
     --settings-row-height: 72px;
     --settings-icon-size: 40px;
     --settings-icon-radius: 13px;
-    --tile-blue: #1683ce;
-    --tile-orange: #ce7916;
-    --tile-green: #299346;
-    --tile-violet: #9950d1;
-    --tile-cyan: #078c9b;
-    --tile-red: #d74d65;
-    --radius-control: 12px;
-    --radius-input: 12px;
-    --radius-icon: 12px;
-    --radius-artwork: 10px;
+    --tile-blue: #b9cdd1;
+    --tile-orange: #e9af88;
+    --tile-green: #d0df81;
+    --tile-violet: #c7b5c9;
+    --tile-cyan: #b6d3c5;
+    --tile-red: #e8bcc1;
+    --radius-control: 24px;
+    --radius-input: 16px;
+    --radius-icon: 14px;
+    --radius-artwork: 16px;
     --space-1: 4px;
     --space-2: 8px;
     --space-3: 12px;
@@ -65,9 +81,9 @@
     --cta-height: 48px;
     --icon-size: 22px;
     --transition: 180ms cubic-bezier(.16, 1, .3, 1);
-    --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    --type-page: 28px;
-    --type-section: 19px;
+    --font-ui: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    --type-page: 32px;
+    --type-section: 20px;
     --type-body: 16px;
     --type-setting: 15px;
     --type-label: 14px;
@@ -87,38 +103,33 @@
     font-synthesis: none;
 }
 
-:root[data-theme="light"] {
-    color-scheme: light;
-    --canvas: #e8edf3;
-    --surface: #eef2f7;
-    --raised: #f5f7fa;
-    --hover: #dce4ee;
-    --text: #202e40;
-    --muted: #536278;
-    --subtle: #536278;
-    --line: #cbd5e2;
-    --accent: #1261a0;
-    --action: #1676b9;
-    --accent-text: #ffffff;
-    --danger: #b12c43;
-    --danger-text: #ffffff;
-    --success: #2a6b4d;
-    --selection: #d2e4f3;
-    --switch-off: #718095;
-    --control: #f3f6fa;
-    --control-highlight: rgb(255 255 255 / 80%);
-    --glass-edge: rgb(255 255 255 / 70%);
-    --range-track: #6e7e94;
-    --shadow-control: 5px 6px 12px rgb(103 122 148 / 25%), -4px -4px 11px rgb(255 255 255 / 88%), inset 0 1px 0 var(--control-highlight);
-    --shadow-soft: 3px 4px 9px rgb(103 122 148 / 20%), -3px -3px 8px rgb(255 255 255 / 80%), inset 0 1px 0 var(--control-highlight);
-    --shadow-action: 3px 5px 12px rgb(79 107 137 / 24%), inset 0 1px 0 rgb(255 255 255 / 20%);
-    --shadow-pressed: inset 3px 3px 6px rgb(109 128 151 / 22%), inset -2px -2px 5px rgb(255 255 255 / 65%);
-    --shadow-inset: inset 3px 3px 7px rgb(109 128 151 / 22%), inset -2px -2px 5px rgb(255 255 255 / 65%);
-    --shadow-surface: 9px 11px 23px rgb(99 119 143 / 20%), -6px -6px 16px rgb(255 255 255 / 84%), inset 0 1px 0 rgb(255 255 255 / 86%);
-    --shadow: 0 20px 60px rgb(48 65 88 / 26%), inset 0 1px 0 rgb(255 255 255 / 90%);
-    --shadow-toast: 0 8px 24px rgb(52 70 95 / 18%);
-    --overlay: rgb(39 51 70 / 28%);
-    --overlay-selection: rgb(39 51 70 / 24%);
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --canvas: #172b24;
+    --surface: #203b30;
+    --raised: #2b483a;
+    --hover: #345342;
+    --text: #edf3e8;
+    --muted: #b2c4b6;
+    --subtle: #b2c4b6;
+    --line: #3c5948;
+    --accent: #d0df81;
+    --action: #d0df81;
+    --accent-text: #253f36;
+    --danger: #f5abb6;
+    --danger-text: #461722;
+    --success: #bdd68d;
+    --selection: #3d5941;
+    --message-self: #36533d;
+    --switch-off: #829889;
+    --control: #2b483a;
+    --range-track: #6f8974;
+    --glass-edge: rgb(222 240 220 / 9%);
+    --overlay: rgb(6 18 12 / 65%);
+    --overlay-selection: rgb(6 18 12 / 50%);
+    --shadow-toast: 0 8px 24px rgb(0 0 0 / 25%);
+    --shadow: 0 20px 70px rgb(0 0 0 / 35%);
+    --atlas-dock: #10251d;
 }
 
 .button, .icon-button, .play-button {
@@ -136,7 +147,7 @@
     box-shadow: var(--shadow-pressed);
     transform: translateY(1px);
 }
-:is(button, a, input, select, [tabindex]):focus-visible {
+:is(button, a, input, select, textarea, [tabindex]):focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
 }
@@ -145,7 +156,7 @@
     :is(.button, .icon-button, .play-button) { transition: none; }
 }
 @media (forced-colors: active) {
-    :root { --text: CanvasText !important; --muted: CanvasText !important; --accent: LinkText !important; --canvas: Canvas !important; --surface: Canvas !important; --raised: Canvas !important; --glass: Canvas !important; --glass-strong: Canvas !important; --player-surface: Canvas !important; --line: ButtonBorder !important; --control: ButtonFace !important; --control-edge: ButtonText !important; }
+    :root { --text: CanvasText !important; --muted: CanvasText !important; --accent: LinkText !important; --canvas: Canvas !important; --surface: Canvas !important; --raised: Canvas !important; --glass: Canvas !important; --glass-strong: Canvas !important; --player-surface: Canvas !important; --line: ButtonBorder !important; --control: ButtonFace !important; --control-edge: ButtonText !important; --atlas-dock: Canvas !important; --atlas-dock-text: CanvasText !important; --atlas-dock-muted: CanvasText !important; --atlas-lime: Highlight !important; }
     :is(button, .button, input, select) { border: 1px solid ButtonText; }
     input[type="checkbox"] { appearance: auto !important; }
     input[type="checkbox"]::before, input[type="checkbox"]::after { display: none; }

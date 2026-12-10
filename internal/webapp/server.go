@@ -14,8 +14,10 @@ import (
 	"ashokshau/tg-web/internal/disk"
 	"ashokshau/tg-web/internal/downloader"
 	"ashokshau/tg-web/internal/utils"
+	"crypto/sha256"
 	"embed"
 	"encoding/json"
+	"fmt"
 	"html/template"
 	"io/fs"
 	"mime"
@@ -77,6 +79,12 @@ func streamHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	mode := r.URL.Query().Get("media")
+	if mode != "" && mode != "audio" && mode != "video" {
+		http.Error(w, "invalid media mode", http.StatusBadRequest)
+		return
+	}
+	video := mode == "video"
 	ctx := r.Context()
 	ticker := time.NewTicker(200 * time.Millisecond)
 	defer ticker.Stop()
@@ -85,10 +93,10 @@ func streamHandler(w http.ResponseWriter, r *http.Request) {
 
 	var track *utils.PlayerCache
 	for {
-		track = cache.ChatCache.GetTrackIfExists(chatID, trackID)
+		track = cache.ChatCache.GetTrackIfExists(chatID, trackID, video)
 		if track == nil {
 			playing := cache.ChatCache.GetPlayingTrack(chatID)
-			if playing != nil && playing.TrackID == trackID {
+			if playing != nil && playing.TrackID == trackID && playing.IsVideo == video {
 				track = playing
 			}
 		}
@@ -134,11 +142,15 @@ func streamHandler(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Access-Control-Allow-Origin", "*")
 	w.Header().Set("Accept-Ranges", "bytes")
-	w.Header().Set(
-		"Cache-Control",
-		"public, max-age=31536000, immutable",
-	)
+	// A room/track URL is mutable across queue replays and mode switches.
+	// Revalidate rather than letting an immutable audio response shadow video.
+	w.Header().Set("Cache-Control", "private, no-cache")
+	etag := sha256.Sum256([]byte(fmt.Sprintf("%s:%t:%d:%d", filePath, track.IsVideo, info.Size(), info.ModTime().UnixNano())))
+	w.Header().Set("ETag", fmt.Sprintf(`"%x"`, etag))
 	contentType := mime.TypeByExtension(filepath.Ext(filePath))
+	if strings.EqualFold(filepath.Ext(filePath), ".mp4") && track.IsVideo {
+		contentType = "video/mp4"
+	}
 	if contentType != "" {
 		w.Header().Set("Content-Type", contentType)
 	}

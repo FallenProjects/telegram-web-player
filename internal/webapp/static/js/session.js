@@ -67,11 +67,11 @@ export function createSessionScreen({ startListening }) {
         group_context_missing: { title: 'Open this room\ninside its group.', description: 'This launch didn’t include the group it came from. Open a fresh player button inside the linked Telegram group.', status: 'Group launch needed', steps: fromGroup },
         chat_binding_required: { title: 'One quick setup.\nThen press play.', description: 'This group needs to set up its player once. Everyone in the group can use it afterward.', status: 'Group setup needed', steps: ['Return to the linked Telegram group.', 'On a fresh bot message, tap Verify group for player, then Open Web App Player.'] },
         chat_binding_unavailable: { title: 'Your room is\nout of reach.', description: 'We couldn’t confirm access to this room right now. Give it a moment, then try again.', status: 'Temporarily unavailable', retry: 'Try again' },
-        telegram_authentication_required: { title: 'Reconnect through\nTelegram.', description: 'Your Telegram session could not be verified. Reopen the player from a fresh bot message.', status: 'Session unavailable', steps: ['Go back to your Telegram chat.', 'Open a fresh player button from SyncTune.'] },
-        private_room_owner_required: { title: 'This is someone\nelse’s room.', description: 'Personal rooms belong to the account that opened them. Open your own player from your chat with SyncTune.', status: 'Personal room', steps: ['Return to your private chat with SyncTune.', 'Send /player and open your own room.'] },
-        invalid_room_identity: { title: 'Open your\nmusic player.', description: 'Open SyncTune from a player button in your Telegram group or private bot chat.', status: 'Room link needed', steps: ['Open your group or private chat with SyncTune.', 'Send /player and use its player button.'] },
+        telegram_authentication_required: { title: 'Reconnect through\nTelegram.', description: 'Your Telegram session could not be verified. Reopen the player from a fresh bot message.', status: 'Session unavailable', steps: ['Go back to your Telegram chat.', 'Open a fresh player button from Sylphira Music.'] },
+        private_room_owner_required: { title: 'This is someone\nelse’s room.', description: 'Personal rooms belong to the account that opened them. Open your own player from your chat with Sylphira Music.', status: 'Personal room', steps: ['Return to your private chat with Sylphira Music.', 'Send /player and open your own room.'] },
+        invalid_room_identity: { title: 'Open your\nmusic player.', description: 'Open Sylphira Music from a player button in your Telegram group or private bot chat.', status: 'Room link needed', steps: ['Open your group or private chat with Sylphira Music.', 'Send /player and use its player button.'] },
         signed_room_mismatch: { title: 'Open a fresh\nroom link.', description: 'This link doesn’t match the room in your Telegram session. Open a new player button from the chat you want to join.', status: 'Room link changed', steps: fromGroup },
-        telegram_required: { title: 'Good music.\nBetter together.', description: 'SyncTune rooms open inside Telegram. Use a player button in your group or private chat with the bot to join.', status: 'Open in Telegram', steps: ['Find SyncTune in your Telegram chat.', 'Send /player and open its player button.'] },
+        telegram_required: { title: 'Good music.\nBetter together.', description: 'Sylphira Music rooms open inside Telegram. Use a player button in your group or private chat with the bot to join.', status: 'Open in Telegram', steps: ['Find Sylphira Music in your Telegram chat.', 'Send /player and open its player button.'] },
         session_in_use: { title: 'You’re already\nconnected elsewhere.', description: 'Your other tab or device can keep listening. Choose Switch to this device to switch here and stop the other session.', status: 'Another session is active', action: 'Switch to this device' },
         session_moved: { title: 'Your listening\nsession moved.', description: 'You switched to another tab or device. This session has stopped and will stay disconnected. Choose Switch to this device to switch back here.', status: 'Playing elsewhere', action: 'Switch to this device' },
         connection_unavailable: { title: 'Let’s get you\nconnected.', description: 'The room connection is taking longer than usual. We’re trying again, or you can retry now.', status: 'Reconnecting', retry: 'Try again' }
@@ -167,10 +167,10 @@ export function createSessionScreen({ startListening }) {
         steps.hidden = !view.steps;
         primary.hidden = passwordRequired;
         primary.disabled = code === 'connecting';
-        primaryLabel.textContent = code === 'connecting' ? 'Connecting…' : view.action || view.retry || (platform.isTelegramWebApp ? 'Back to Telegram' : 'Back to SyncTune');
+        primaryLabel.textContent = code === 'connecting' ? 'Connecting…' : view.action || view.retry || (platform.isTelegramWebApp ? 'Back to Telegram' : 'Back to Sylphira Music');
         primaryIcon.setAttribute('href', `/static/assets/icons.svg?v=90#${view.retry ? 'restart' : view.action ? 'volume' : 'logout'}`);
         secondary.hidden = !view.retry && !view.action && !passwordRequired;
-        secondary.textContent = platform.isTelegramWebApp ? 'Back to Telegram' : 'Back to SyncTune';
+        secondary.textContent = platform.isTelegramWebApp ? 'Back to Telegram' : 'Back to Sylphira Music';
         hint.hidden = true;
         screen.hidden = false;
         app.hidden = true;

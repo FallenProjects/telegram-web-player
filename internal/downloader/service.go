@@ -11,6 +11,7 @@ package downloader
 import (
 	"ashokshau/tg-web/internal/utils"
 	"context"
+	"errors"
 )
 
 // service defines a standard interface for interacting with various music services.
@@ -77,6 +78,14 @@ func (d *DlWrapper) GetTrack() (*utils.TrackInfo, error) {
 // DownloadTrack downloads a track by delegating the call to the wrapped service.
 // It returns the file path of the downloaded track or an error if the download fails.
 func (d *DlWrapper) DownloadTrack(info *utils.TrackInfo, video bool) (string, error) {
+	if info == nil {
+		return "", errors.New("track information is missing")
+	}
+	if video {
+		if err := ValidateVideoSource(info.Platform, info.URL, info.Id); err != nil {
+			return "", err
+		}
+	}
 	return d.service.downloadTrack(info, video)
 }
 

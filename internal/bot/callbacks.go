@@ -153,9 +153,9 @@ func playCallbackHandler(c *td.Client, cb *td.UpdateNewCallbackQuery) error {
 
 	case strings.HasPrefix(data, "play_now_"):
 		moved := false
-		for _, track := range cache.ChatCache.GetQueue(chatID) {
-			if track != nil && utils.PlayNowCallbackData(track.TrackID) == data {
-				moved = cache.ChatCache.MoveTrackToFront(chatID, track.TrackID)
+		for index, track := range cache.ChatCache.GetQueue(chatID) {
+			if index > 0 && track != nil && utils.PlayNowCallbackData(track.TrackID, track.IsVideo) == data {
+				moved = cache.ChatCache.MoveTrackToFront(chatID, track.TrackID, index)
 				break
 			}
 		}

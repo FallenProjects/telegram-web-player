@@ -29,7 +29,7 @@ func PlayNext(bot *td.Client, chatID int64) error {
 	return playNextForTrack(bot, chatID, "")
 }
 
-func playNextForTrack(bot *td.Client, chatID int64, fromTrackID string) error {
+func playNextForTrack(bot *td.Client, chatID int64, fromTrackID string, video ...bool) error {
 	room := Manager.getOrCreate(bot, chatID)
 	room.mu.Lock()
 
@@ -38,7 +38,7 @@ func playNextForTrack(bot *td.Client, chatID int64, fromTrackID string) error {
 		return nil
 	}
 
-	if fromTrackID != "" && room.currentTrackID != "" && room.currentTrackID != fromTrackID {
+	if fromTrackID != "" && room.currentTrackID != "" && (room.currentTrackID != fromTrackID || (len(video) > 0 && room.currentTrackVideo != video[0])) {
 		room.mu.Unlock()
 		return nil
 	}
@@ -53,6 +53,7 @@ func playNextForTrack(bot *td.Client, chatID int64, fromTrackID string) error {
 		cache.ChatCache.SetLoopCount(chatID, loop-1)
 		if currentsSong := cache.ChatCache.GetPlayingTrack(chatID); currentsSong != nil {
 			room.currentTrackID = currentsSong.TrackID
+			room.currentTrackVideo = currentsSong.IsVideo
 			room.Status = "playing"
 			room.Position = 0
 			room.ServerTime = time.Now().UnixMilli()
@@ -118,7 +119,7 @@ func (room *RoomState) selectUpNext(chatID int64, index int, trackID string) boo
 		return false
 	}
 	if index < queued {
-		return queue[index+1] != nil && queue[index+1].TrackID == trackID && cache.ChatCache.MoveTrackToFront(chatID, trackID)
+		return queue[index+1] != nil && queue[index+1].TrackID == trackID && cache.ChatCache.MoveTrackToFront(chatID, trackID, index+1)
 	}
 	index -= queued
 	next := room.nextTracks[index]
@@ -162,6 +163,7 @@ func (room *RoomState) clearUpNext(chatID int64) {
 
 func (room *RoomState) startNextLocked(next *utils.PlayerCache) {
 	room.currentTrackID = next.TrackID
+	room.currentTrackVideo = next.IsVideo
 	room.Status = "playing"
 	room.Position = 0
 	room.ServerTime = time.Now().UnixMilli()
@@ -251,14 +253,17 @@ func prepareAutoplay(bot *td.Client, chatID int64, finished *utils.PlayerCache, 
 	if err == nil && cache.ChatCache.GetAutoplay(chatID) {
 		room.autoplaySeed = finished
 		for _, track := range tracks {
-			if track.Id == "" || track.Title == "" || track.Duration > config.SongDurationLimit || track.Id == finished.TrackID || cache.ChatCache.GetTrackIfExists(chatID, track.Id) != nil {
+			if track.Id == "" || track.Title == "" || track.Duration > config.SongDurationLimit || track.Id == finished.TrackID || cache.ChatCache.GetTrackIfExists(chatID, track.Id, finished.IsVideo) != nil {
 				continue
 			}
 			platform := track.Platform
 			if platform == "" {
 				platform = utils.YouTube
 			}
-			room.nextTracks = append(room.nextTracks, &utils.PlayerCache{URL: track.Url, Name: track.Title, User: utils.AutoPlay, Thumbnail: track.Thumbnail, TrackID: track.Id, Duration: track.Duration, Channel: track.Channel, Views: track.Views, Platform: platform})
+			if finished.IsVideo && downloader.ValidateVideoSource(platform, track.Url, track.Id) != nil {
+				continue
+			}
+			room.nextTracks = append(room.nextTracks, &utils.PlayerCache{URL: track.Url, Name: track.Title, User: utils.AutoPlay, Thumbnail: track.Thumbnail, TrackID: track.Id, Duration: track.Duration, Channel: track.Channel, Views: track.Views, Platform: platform, IsVideo: finished.IsVideo})
 		}
 	}
 	if next := room.nextQueuedOrPrepared(chatID); next != nil {
@@ -317,7 +322,7 @@ func PlayTrackWithMessage(bot *td.Client, reply *td.Message, chatID int64, song 
 	room := Manager.getOrCreate(bot, chatID)
 	room.mu.Lock()
 	current := cache.ChatCache.GetPlayingTrack(chatID)
-	if current == nil || current.TrackID != song.TrackID {
+	if current == nil || current.TrackID != song.TrackID || current.IsVideo != song.IsVideo {
 		room.mu.Unlock()
 		if reply != nil && reply.Id != 0 && bot != nil {
 			_ = reply.Delete(bot, &td.DeleteMessagesOpts{Revoke: true})
@@ -325,6 +330,7 @@ func PlayTrackWithMessage(bot *td.Client, reply *td.Message, chatID int64, song 
 		return nil
 	}
 	room.currentTrackID = song.TrackID
+	room.currentTrackVideo = song.IsVideo
 	room.cancelTrackEndTimerLocked()
 	room.Status = "loading"
 	room.Position = 0
@@ -345,7 +351,7 @@ func PlayTrackWithMessage(bot *td.Client, reply *td.Message, chatID int64, song 
 			room.mu.Lock()
 			room.isTransitioning = false
 			room.mu.Unlock()
-			return playNextForTrack(bot, chatID, song.TrackID)
+			return playNextForTrack(bot, chatID, song.TrackID, song.IsVideo)
 		}
 	}
 	release := disk.Hold(song.FilePath)
@@ -355,7 +361,7 @@ func PlayTrackWithMessage(bot *td.Client, reply *td.Message, chatID int64, song 
 		song.Duration = utils.GetMediaDuration(song.FilePath)
 	}
 
-	if !cache.ChatCache.UpdatePlayingMedia(chatID, song.TrackID, song.FilePath, song.Duration) {
+	if !cache.ChatCache.UpdatePlayingMedia(chatID, song.TrackID, song.FilePath, song.Duration, song.IsVideo) {
 		if reply != nil && reply.Id != 0 && bot != nil {
 			_ = reply.Delete(bot, &td.DeleteMessagesOpts{Revoke: true})
 		}

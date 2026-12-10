@@ -112,7 +112,7 @@ func (c *ChatCacher) AddSongToFront(chatID int64, song *utils.PlayerCache) int {
 // MoveTrackToFront moves a track immediately after the currently playing track.
 //
 // The currently playing track at index 0 is never moved.
-func (c *ChatCacher) MoveTrackToFront(chatID int64, trackID string) bool {
+func (c *ChatCacher) MoveTrackToFront(chatID int64, trackID string, atIndex ...int) bool {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 
@@ -125,7 +125,7 @@ func (c *ChatCacher) MoveTrackToFront(chatID int64, trackID string) bool {
 
 	index := -1
 	for i := 1; i < len(queue); i++ {
-		if queue[i] != nil && queue[i].TrackID == trackID {
+		if queue[i] != nil && queue[i].TrackID == trackID && (len(atIndex) == 0 || i == atIndex[0]) {
 			index = i
 			break
 		}
@@ -336,7 +336,7 @@ func (c *ChatCacher) GetActiveChats() []int64 {
 }
 
 // GetTrackIfExists returns a queued track by its ID.
-func (c *ChatCacher) GetTrackIfExists(chatID int64, trackID string) *utils.PlayerCache {
+func (c *ChatCacher) GetTrackIfExists(chatID int64, trackID string, video ...bool) *utils.PlayerCache {
 	c.mu.RLock()
 	defer c.mu.RUnlock()
 
@@ -346,7 +346,7 @@ func (c *ChatCacher) GetTrackIfExists(chatID int64, trackID string) *utils.Playe
 	}
 
 	for _, track := range data.Queue {
-		if track != nil && track.TrackID == trackID {
+		if track != nil && track.TrackID == trackID && (len(video) == 0 || track.IsVideo == video[0]) {
 			return cloneTrack(track)
 		}
 	}
@@ -431,11 +431,11 @@ func cloneTrack(track *utils.PlayerCache) *utils.PlayerCache {
 
 // UpdatePlayingMedia publishes a completed download only if that track still owns playback.
 // A download finishing after skip/stop must never restart a superseded track.
-func (c *ChatCacher) UpdatePlayingMedia(chatID int64, trackID, filePath string, duration int32) bool {
+func (c *ChatCacher) UpdatePlayingMedia(chatID int64, trackID, filePath string, duration int32, video ...bool) bool {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	data, ok := c.chatCache[chatID]
-	if !ok || len(data.Queue) == 0 || data.Queue[0] == nil || data.Queue[0].TrackID != trackID {
+	if !ok || len(data.Queue) == 0 || data.Queue[0] == nil || data.Queue[0].TrackID != trackID || (len(video) > 0 && data.Queue[0].IsVideo != video[0]) {
 		return false
 	}
 	data.Queue[0].FilePath = filePath

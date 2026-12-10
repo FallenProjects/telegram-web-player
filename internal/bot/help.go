@@ -35,6 +35,7 @@ func getHelpCategories() map[string]struct {
   <summary>Playback</summary>
   <table bordered striped>
     <tr><th>Command</th><th>Description</th></tr>
+    <tr><td><code>/vplay [video]</code></td><td>Play a YouTube video/search or reply to a Telegram video or video note. Uses the same permissions as /play.</td></tr>
     <tr><td><code>/play [song]</code></td><td>Play music from YouTube, Spotify, SoundCloud, and other supported platforms via the Web Player.</td></tr>
     <tr><td><code>/fplay [song]</code></td><td>Play a track immediately, skipping the current queue.</td></tr>
     <tr><td><code>/player</code></td><td>Open the interactive Web Player lounge.</td></tr>

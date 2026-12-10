@@ -1,0 +1,153 @@
+/* Sylphira Music · Atlas supporting surfaces.
+   Loaded after the shell/music layers. Keep native dialogs, hidden states,
+   viewport offsets and the existing permission/session machinery intact. */
+#profile-view, #settings-view { max-width: 760px; }
+:is(#profile-view, #settings-view) .workspace-heading h1 { letter-spacing: -.035em; }
+.account { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: none; }
+.account .avatar { border: 3px solid var(--surface); box-shadow: none; background: var(--selection); color: var(--text); }
+.settings-section { margin-top: 28px; }
+.settings-group, .telegram-group { background: var(--surface); border-radius: 20px; box-shadow: none; }
+.settings-group { border: 1px solid var(--line); }
+.telegram-group-title { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+#settings-view .telegram-group .setting-row { min-height: 76px; }
+.setting-row, .profile-link { color: var(--text); }
+.settings-lead, .settings-note { line-height: 1.65; }
+.profile-link { border-radius: 20px; }
+.settings-icon, :root[data-theme="light"] .settings-icon { background: var(--tile-color, var(--atlas-blue)); color: var(--atlas-card-text); box-shadow: none; border-radius: 14px; }
+#settings-view .setting-row .button { border: 1px solid var(--line); background: var(--control); box-shadow: none; }
+#settings-view .setting-row .button.danger { color: var(--danger); }
+.partner-context { border: 1px solid var(--line); border-radius: 20px; box-shadow: none; }
+.partner-context-icon { background: var(--atlas-mauve); color: var(--atlas-card-text); box-shadow: none; }
+.partner-invite-form, .passcode-control { gap: 10px; }
+:is(.partner-invite-form, .passcode-control, .session-join-form) input { background: var(--canvas); border: 1px solid var(--line); border-radius: 14px; color: var(--text); box-shadow: none; }
+:is(.partner-invite-form, .passcode-control, .session-join-form) input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.session-join-form .button.primary, .button.passcode-save { background: var(--action); color: var(--accent-text); border-radius: 999px; box-shadow: none; }
+.theme-option { background: var(--canvas); border: 1px solid var(--line); border-radius: 16px; box-shadow: none; }
+.theme-option:has(input:checked) { background: var(--selection); border-color: var(--accent); color: var(--text); box-shadow: none; }
+.theme-swatch-dark { background: #172b24; }
+.theme-swatch-light { background: #e9efea; }
+.theme-swatch-system { background: linear-gradient(135deg, #172b24 50%, #e9efea 50%); }
+
+/* Choice sheets preserve the existing anchored/safe-area positioning. */
+.choice-trigger { border: 1px solid var(--line); border-radius: 999px; background: var(--control); color: var(--text); box-shadow: none; }
+.choice-trigger[aria-expanded="true"] { background: var(--selection); box-shadow: none; }
+.choice-screen { background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
+.choice-header { padding: 22px 20px 12px; }
+.choice-header h2 { font-weight: 700; letter-spacing: -.03em; }
+.choice-content .settings-group { border: 0; }
+.choice-option { border-radius: 14px; }
+.choice-option[aria-selected="true"] { color: var(--text); background: var(--selection); box-shadow: none; }
+.choice-option.is-highlighted { outline: 2px solid var(--accent); outline-offset: -2px; }
+.choice-screen::backdrop { background: var(--overlay-selection); }
+
+/* Action dialogs and track menus retain their native focus/escape behavior. */
+#action-dialog { background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
+#dialog-title { letter-spacing: -.035em; }
+#dialog-description { color: var(--muted); line-height: 1.65; }
+#dialog-input, #dialog-select { color: var(--text); background: var(--canvas); border: 1px solid var(--line); border-radius: 14px; box-shadow: none; }
+#dialog-input:focus-visible, #dialog-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.dialog-actions { gap: 10px; }
+.dialog-actions .button { border-radius: 999px; box-shadow: none; }
+.dialog-actions .button.primary { background: var(--action); color: var(--accent-text); }
+.dialog-actions .button.danger { color: var(--danger); }
+.track-actions-menu { background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
+.track-actions-menu .button { border-radius: 12px; }
+dialog::backdrop { background: var(--overlay); }
+
+/* Conversation, microphone controls, room presence. */
+.conversation-panel { background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
+.panel-header { padding: 18px 20px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.panel-header h2 { font-weight: 700; letter-spacing: -.03em; }
+.panel-header .icon-button { background: var(--control); color: var(--text); border-radius: 50%; box-shadow: none; }
+.chat-messages { padding: 20px 16px; gap: 16px; background: var(--canvas); }
+.chat-bubble { background: var(--surface); border: 1px solid var(--line); border-radius: 18px 18px 18px 5px; box-shadow: none; }
+.chat-message.self .chat-bubble { background: var(--message-self); border-color: transparent; border-radius: 18px 18px 5px 18px; }
+.chat-sender { color: var(--accent); font-weight: 700; }
+.chat-bubble p { line-height: 1.6; }
+.chat-composer { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; box-shadow: none; }
+.chat-composer:focus-within { border-color: var(--accent); }
+.chat-composer textarea { color: var(--text); }
+#chat-send { background: var(--action); color: var(--accent-text); border-radius: 50%; box-shadow: none; }
+.voice-settings, .voice-controls { background: var(--surface); }
+.voice-settings-note { color: var(--muted); background: var(--canvas); border-radius: 14px; }
+.voice-policy-button { font-weight: 600; }
+.voice-controls .button { border-radius: 999px; box-shadow: none; }
+.voice-controls .button.primary { background: var(--action); color: var(--accent-text); }
+.voice-mini { background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.participant { border-radius: 14px; }
+.participant.is-speaking { background: var(--selection); }
+.participant.is-speaking .avatar { outline-color: var(--accent); }
+.listeners-content { background: var(--surface); }
+#listeners-summary { color: var(--muted); line-height: 1.6; }
+
+/* Entry, authentication, missing permissions, expired/locked sessions. */
+.session-notice { background: var(--canvas); }
+.session-header { padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.session-header .brand { color: var(--text); letter-spacing: -.035em; }
+.session-profile { border-radius: 999px; padding: 6px 12px 6px 6px; background: var(--surface); }
+.session-copy h1 { color: var(--text); font-weight: 700; letter-spacing: -.045em; }
+.session-copy h1:focus-visible { outline: 2px solid var(--accent); outline-offset: 8px; border-radius: 6px; }
+.session-intro > p { line-height: 1.75; }
+.session-notice.is-entry .session-art { background: var(--atlas-blue); color: var(--atlas-card-text); border-radius: 20px; box-shadow: none; }
+.session-notice.is-entry .session-art :is(.session-track > p, .session-empty > p, .session-track-status) { color: #3d584b; }
+.session-notice.is-entry .session-track[data-playing="true"] .session-track-status { color: #253f36; }
+.session-notice.is-entry .session-art .session-track-status::before { background: currentColor; }
+.session-cover { border-radius: 16px; box-shadow: none; }
+.session-record { filter: none; }
+.session-record .record-surface { fill: #253f36; stroke: #607367; }
+.session-record .record-grooves { stroke: #607367; }
+.session-record .record-label { fill: #d0df81; }
+.session-record .record-arc { stroke: #d0df81; }
+.session-record .record-lock, .session-record .record-play { stroke: #253f36; }
+.session-record .record-play { fill: #253f36; }
+.session-actions .button { border-radius: 999px; box-shadow: none; }
+.session-actions .button.primary { background: var(--action); color: var(--accent-text); }
+.session-steps li::before { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--selection); color: var(--text); font-size: 12px; font-weight: 700; }
+.session-footer { line-height: 1.7; flex-wrap: wrap; }
+.write-access-notice { background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
+.write-access-symbol { background: var(--atlas-lime); color: var(--atlas-card-text); border-radius: 24px; box-shadow: none; }
+.write-access-benefits .icon { background: var(--selection); color: var(--text); border-radius: 10px; padding: 6px; width: 32px; height: 32px; }
+.write-access-notice .primary { background: var(--action); color: var(--accent-text); border-radius: 999px; box-shadow: none; }
+#write-access-status { color: var(--danger); line-height: 1.6; }
+
+/* Status feedback uses text + the existing icons, never color alone. */
+.notice { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--muted); }
+.listen-banner { border: 1px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.listen-banner .button { background: var(--action); color: var(--accent-text); }
+.toast { border: 1px solid rgb(37 63 54 / 15%); border-radius: 20px; background: var(--atlas-blue); color: var(--atlas-card-text); box-shadow: var(--shadow-toast); }
+.toast[data-tone="success"] { background: var(--atlas-lime); color: var(--atlas-card-text); }
+.toast[data-tone="warning"] { background: var(--atlas-peach); color: var(--atlas-card-text); }
+.toast[data-tone="error"] { background: #ebbdc5; color: #54232b; }
+
+@media (max-width: 699px) {
+    #profile-view, #settings-view { max-width: none; }
+    .account { padding: 24px 18px; }
+    .theme-options { gap: 8px; }
+    .theme-option { min-height: 52px; }
+    .choice-header { padding-top: 8px; }
+    :root[data-scheme] .conversation-panel:is(.chat-panel, .voice-panel) { background: var(--surface); border-radius: 20px 20px 0 0; }
+    .voice-panel .participant-list { background: var(--canvas); border-radius: 16px; }
+    .voice-settings { background: var(--canvas); border-radius: 16px; }
+    .panel-header { padding: 16px; }
+    .session-header { gap: 12px; padding-bottom: 16px; }
+    .session-header .brand { font-size: 18px; }
+    .session-profile { padding: 4px 8px 4px 4px; }
+    .session-footer { gap: 8px 16px; }
+    .write-access-notice { border-radius: 20px 20px 0 0; }
+}
+@media (max-width: 359px) {
+    .session-header .brand { font-size: 16px; }
+    .session-profile { max-width: 43%; }
+    .setting-row { overflow-wrap: anywhere; }
+}
+@media (prefers-contrast: more) {
+    :is(.settings-group, .account, .choice-screen, .conversation-panel, .write-access-notice, #action-dialog) { border-color: var(--muted); }
+    .choice-option[aria-selected="true"], .theme-option:has(input:checked) { outline: 2px solid var(--accent); outline-offset: -2px; }
+}
+@media (forced-colors: active) {
+    :is(.account, .settings-group, .choice-screen, .conversation-panel, .write-access-notice, .toast, #action-dialog) { border: 1px solid CanvasText; }
+    :is(.session-actions, .dialog-actions, .voice-controls) .button { border: 1px solid ButtonText; }
+    .choice-option[aria-selected="true"], .theme-option:has(input:checked) { outline: 2px solid Highlight; }
+}
+/* Attribute visibility is an application contract, including inside sheets. */
+[hidden] { display: none !important; }

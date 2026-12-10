@@ -5,7 +5,8 @@ export function createAppearance({ telegram = null, native = false, preferences 
     const inputs = [...document.querySelectorAll('input[name="theme"]')];
     const systemTheme = matchMedia('(prefers-color-scheme: light)');
     function paint() {
-        const choice = ['light', 'dark'].includes(preferences.get('theme')) ? preferences.get('theme') : 'system';
+        const saved = preferences.get('theme');
+        const choice = ['light', 'dark', 'system'].includes(saved) ? saved : 'light';
         const selected = choice === 'system' ? (native && telegram?.colorScheme ? telegram.colorScheme : systemTheme.matches ? 'light' : 'dark') : choice;
         root.dataset.theme = selected === 'light' ? 'light' : 'dark';
         root.dataset.scheme = root.dataset.theme;

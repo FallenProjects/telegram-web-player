@@ -1,0 +1,201 @@
+/* Atlas music surfaces. Native renderers, controls and responsive player layout stay intact. */
+:root {
+    --atlas-territory-blue: var(--atlas-blue, #b9cdd1);
+    --atlas-territory-lime: var(--atlas-lime, #d0df81);
+    --atlas-territory-mauve: var(--atlas-mauve, #c7b5c9);
+    --atlas-territory-peach: var(--atlas-peach, #e9af88);
+    --atlas-territory-ink: var(--atlas-card-text, #253f36);
+}
+:root[data-theme="dark"] {
+    --atlas-territory-blue: #35545a;
+    --atlas-territory-lime: #465b32;
+    --atlas-territory-mauve: #58475e;
+    --atlas-territory-peach: #6c4b38;
+    --atlas-territory-ink: #edf3e8;
+}
+.home-heading { margin-bottom: 20px; }
+.home-heading .atlas-eyebrow, .atlas-eyebrow { margin: 0 0 4px; color: var(--muted); font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: .12em; }
+.home-heading h1 { font-size: 15px; font-weight: 500; letter-spacing: 0; }
+.atlas-intro { margin-bottom: 24px; }
+.atlas-intro h2 { margin: 0 0 6px; font-size: clamp(28px, 4vw, 48px); line-height: 1.06; font-weight: 700; letter-spacing: -.045em; color: var(--text); }
+.atlas-intro p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.atlas-spectrum { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 12px; color: var(--muted); text-transform: uppercase; font-size: 10px; line-height: 1.3; font-weight: 500; }
+.atlas-territories { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: 170px 56px 144px; gap: 10px; isolation: isolate; }
+.atlas-territory { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 22px; border: 0; border-radius: 20px; overflow: hidden; text-align: left; color: var(--atlas-territory-ink); box-shadow: none; transition: transform 180ms ease, filter 180ms ease; }
+.atlas-territory > :not(.atlas-record, .atlas-bars) { position: relative; z-index: 1; }
+.atlas-coordinate { margin-bottom: 8px; font-size: 10px; line-height: 1.2; font-weight: 500; text-transform: uppercase; letter-spacing: .025em; }
+.atlas-territory strong { font-size: clamp(26px, 4.2vw, 42px); font-weight: 700; line-height: 1; letter-spacing: -.045em; }
+.atlas-genre { display: block; max-width: 100%; margin-top: 10px; font-size: 12px; line-height: 1.35; }
+.atlas-entry { display: inline-flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: auto; padding: 7px 13px; border-radius: 24px; background: color-mix(in srgb, var(--canvas) 68%, transparent); font-size: 11px; line-height: 1.2; font-weight: 500; }
+.atlas-drift { grid-column: 1 / 9; grid-row: 1 / 3; background: var(--atlas-territory-blue); }
+.atlas-pulse { grid-column: 9 / -1; grid-row: 1; background: var(--atlas-territory-lime); }
+.atlas-dusk { grid-column: 1 / 6; grid-row: 3; background: var(--atlas-territory-mauve); }
+.atlas-spark { grid-column: 6 / -1; grid-row: 2 / 4; background: var(--atlas-territory-peach); z-index: 1; }
+.atlas-record { position: absolute; right: -24px; bottom: -22px; width: 160px; aspect-ratio: 1; border: 2px solid #465560; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 8px, #485460 9px, transparent 10px), #17242e; transform: rotate(-18deg); pointer-events: none; }
+.atlas-record::before { content: ''; position: absolute; inset: 39%; border-radius: 50%; background: #e4e8cc; }
+.atlas-record::after { content: ''; position: absolute; inset: 48%; border-radius: 50%; background: #17242e; }
+.atlas-drift .atlas-record { right: -22px; bottom: -30px; width: 180px; }
+.atlas-spark .atlas-record::before { background: #f6d1a4; }
+.atlas-bars { position: absolute; display: flex; align-items: flex-end; gap: 7px; right: 16px; bottom: 16px; height: 85px; opacity: .35; }
+.atlas-bars i { width: 12px; height: 70%; border-radius: 12px; background: currentColor; }
+.atlas-bars i:nth-child(2) { height: 100%; }
+.atlas-bars i:nth-child(3) { height: 46%; }
+.atlas-dusk::after { content: ''; position: absolute; width: 165px; height: 165px; right: -32px; bottom: -100px; border-radius: 50%; background: currentColor; opacity: .14; pointer-events: none; }
+.atlas-map-note { margin: 10px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+:where(body.using-mouse) .atlas-territory:hover { transform: translateY(-3px); filter: saturate(1.08); }
+.atlas-territory:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; z-index: 2; }
+/* The shared room uses real now-playing metadata; no editorial tracks or listener counts. */
+#home-view .now-feature { position: relative; display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; align-items: center; gap: 16px; margin-top: 24px; padding: 22px; border-radius: 24px; background: var(--atlas-dock, #253f36); color: var(--atlas-dock-text, #f3f6ee); box-shadow: none; }
+.atlas-room-label { grid-column: 1 / -1; justify-self: start; padding: 6px 14px; border-radius: 20px; color: var(--atlas-lime); background: color-mix(in srgb, var(--atlas-dock-text) 10%, transparent); font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; }
+#home-view .now-feature .idle-symbol { display: none; }
+#home-view .now-feature .feature-artwork { grid-column: 1; grid-row: 2; width: 72px; padding: 0; border-radius: 50%; background: transparent; box-shadow: none; }
+#home-view .now-feature .feature-artwork img { border-radius: 50%; }
+#home-view .now-feature .feature-copy { grid-column: 2; grid-row: 2; align-self: center; }
+#home-view .now-feature .feature-copy h2 { margin-bottom: 5px; font-size: 19px; line-height: 1.25; letter-spacing: -.025em; color: inherit; }
+#home-view .now-feature .feature-copy > p, #home-view .now-feature .feature-meta { font-size: 12px; line-height: 1.4; color: var(--atlas-dock-muted); }
+#home-view .now-feature .feature-meta .muted { color: inherit; }
+#home-view .now-feature .feature-meta .status-chip { color: var(--atlas-lime); }
+#home-view .now-feature.is-empty .feature-copy { grid-column: 1 / 3; }
+#home-view .now-feature .feature-actions { grid-column: 3; grid-row: 2; align-self: center; justify-content: end; gap: 8px; }
+#home-view .now-feature .feature-actions .button { min-height: 44px; min-width: 44px; padding: 10px; border-radius: 24px; background: color-mix(in srgb, var(--atlas-dock-text) 10%, transparent); color: var(--atlas-dock-text); box-shadow: none; }
+#home-view .now-feature .feature-actions .button.primary { background: var(--atlas-lime); color: #253f36; }
+#home-view .now-feature .feature-actions .badge { background: transparent; color: inherit; }
+.atlas-room-shortcuts { display: flex; grid-column: 1 / -1; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid color-mix(in srgb, var(--atlas-dock-muted) 25%, transparent); padding-top: 12px; }
+.atlas-room-shortcuts button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 6px 8px; border-radius: 18px; background: transparent; color: var(--atlas-dock-text); font-size: 12px; }
+.atlas-room-shortcuts .icon { width: 18px; height: 18px; color: var(--atlas-lime); }
+.atlas-room-shortcuts button:hover { background: color-mix(in srgb, var(--atlas-dock-text) 10%, transparent); }
+/* Real catalog shelves form uneven territories rather than a uniform card wall. */
+#home-discovery-shelves, .atlas-catalog-regions { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+#home-discovery-shelves:empty, .atlas-catalog-regions:not(:has(> :not([hidden]))) { display: none; }
+#home-discovery-shelves > .music-section, .atlas-catalog-regions > .music-section { grid-column: span 6; min-width: 0; margin: 0; padding: 20px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); overflow: hidden; }
+#home-discovery-shelves > .music-section:nth-child(4n + 1) { grid-column: span 7; background: color-mix(in srgb, var(--atlas-territory-blue) 25%, var(--surface)); }
+#home-discovery-shelves > .music-section:nth-child(4n + 2) { grid-column: span 5; background: color-mix(in srgb, var(--atlas-territory-lime) 25%, var(--surface)); }
+#home-discovery-shelves > .music-section:nth-child(4n + 3) { grid-column: span 5; background: color-mix(in srgb, var(--atlas-territory-mauve) 25%, var(--surface)); }
+#home-discovery-shelves > .music-section:nth-child(4n + 4) { grid-column: span 7; background: color-mix(in srgb, var(--atlas-territory-peach) 25%, var(--surface)); }
+.atlas-catalog-regions > #home-trending, .atlas-catalog-regions > #home-recent, .atlas-catalog-regions > #home-artists { grid-column: 1 / -1; }
+.atlas-catalog-regions > #home-charts { grid-column: span 7; background: color-mix(in srgb, var(--atlas-territory-lime) 20%, var(--surface)); }
+.atlas-catalog-regions > #home-languages { grid-column: span 5; background: color-mix(in srgb, var(--atlas-territory-mauve) 20%, var(--surface)); }
+.atlas-catalog-regions > #home-mixes { grid-column: 1 / -1; }
+.section-heading h2 { font-size: 20px; letter-spacing: -.025em; font-weight: 650; color: var(--text); }
+.shelf-subtitle { color: var(--muted); font-size: 11px; line-height: 1.4; }
+.music-shelf-list { gap: 12px; padding: 3px 0 8px; }
+#home-discovery-shelves .music-shelf-list, .atlas-catalog-regions .music-shelf-list { grid-auto-columns: minmax(112px, 42%); }
+.music-shelf-card { padding: 0; border-radius: 14px; background: transparent; box-shadow: none; }
+.music-shelf-card img { border-radius: 14px; }
+.music-shelf-card strong { margin: 10px 0 4px; font-weight: 600; }
+.music-shelf-card span { margin-inline: 0; }
+.music-shelf-card:hover { background: transparent; }
+.music-shelf-card:hover img { filter: brightness(.92); }
+.artist-card img { border-radius: 50%; }
+.atlas-catalog-regions .artist-shelf-list { grid-auto-columns: 96px; }
+/* Consistent search, collections, artists and history, without changing track actions. */
+.search-form { padding: 10px 12px 10px 18px; border: 1px solid var(--line); border-radius: 28px; background: var(--surface); box-shadow: none; }
+.search-form:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 14%, transparent); }
+.search-form input { background: transparent; }
+.search-submit { border-radius: 50%; }
+.search-summary { margin-block: 18px; }
+:is(#search-results, #recent-tracks, #library-recent-tracks, #playlist-tracks, #music-collection-tracks, #artist-songs, #mix-results) { border-radius: 20px; }
+.track-row { border-radius: 12px; }
+.track-art { border-radius: 12px; }
+.track-copy strong { font-weight: 550; }
+.track-duration { font-variant-numeric: tabular-nums; }
+.collection-grid { gap: 16px; }
+.collection-card { border: 1px solid var(--line); border-radius: 20px; background: var(--surface); box-shadow: none; }
+.collection-cover { border-radius: 16px; box-shadow: none; }
+.library-section { margin-top: 28px; }
+.artist-hero { padding: 24px; border: 1px solid var(--line); border-radius: 20px; background: color-mix(in srgb, var(--atlas-territory-mauve) 22%, var(--surface)); }
+.artist-hero > img { border-radius: 50%; }
+.artists-grid { gap: 12px; }
+.artist-list-item { border-radius: 20px; background: var(--surface); box-shadow: none; }
+.music-collection-cover { border-radius: 16px; }
+#playlist-detail > .section-heading { padding: 24px; margin-bottom: 20px; border-radius: 20px; background: color-mix(in srgb, var(--atlas-territory-blue) 22%, var(--surface)); }
+#playlist-detail-title { letter-spacing: -.035em; }
+.home-tools { gap: 12px; }
+.home-link { border-radius: 20px; box-shadow: none; background: var(--surface); border: 1px solid var(--line); }
+.queue-rail { border-radius: 24px; box-shadow: none; background: var(--surface); }
+.queue-section-title { color: var(--muted); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+#queue-current .current { border-radius: 16px; box-shadow: none; }
+.queue-search { border-radius: 18px; background: color-mix(in srgb, var(--atlas-territory-lime) 25%, var(--surface)); box-shadow: none; }
+/* Only recolor the native dock. Expanded player, lyrics and mobile placement retain their layout. */
+#player { --text: var(--atlas-dock-text); --muted: var(--atlas-dock-muted); --subtle: var(--atlas-dock-muted); --accent: var(--atlas-lime); --action: var(--atlas-lime); --accent-text: #253f36; --control: color-mix(in srgb, var(--atlas-dock-text) 10%, transparent); --control-action: var(--atlas-lime); --line: color-mix(in srgb, var(--atlas-dock-muted) 25%, transparent); --range-track: color-mix(in srgb, var(--atlas-dock-muted) 35%, transparent); color: var(--atlas-dock-text); }
+#player:not(.is-expanded), body.home-scrolled #player:not(.is-expanded) { background: var(--atlas-dock); box-shadow: none; border-radius: 24px; }
+#player .play-button { background: var(--atlas-lime); color: #253f36; box-shadow: none; }
+#player .player-title-button, #player .player-title-button strong, #player .player-controls .icon-button { color: var(--atlas-dock-text); }
+#player .player-extras, #player #player-artist, #player .progress { color: var(--atlas-dock-muted); }
+#player .player-artwork { box-shadow: none; }
+#player:not(.is-expanded) .player-artwork { border-radius: 50%; }
+#player.is-expanded { background: linear-gradient(160deg, color-mix(in srgb, var(--player-palette, var(--atlas-dock)) 35%, var(--atlas-dock)), var(--atlas-dock)); }
+#player.is-expanded .player-artwork { border-radius: 24px; box-shadow: 0 18px 48px rgb(0 0 0 / 20%); }
+#player.is-expanded .player-save-button, #player.is-expanded .player-browser-back:not([hidden]) { background: var(--control); color: var(--atlas-dock-text); box-shadow: none; }
+#player.is-expanded .player-shortcuts .icon-button { color: var(--atlas-dock-muted); }
+#player .lyric-line.is-current { color: var(--atlas-dock-text); }
+@media (min-width: 1400px) {
+    .atlas-territories { grid-template-rows: 190px 64px 160px; }
+}
+@media (max-width: 1099px) {
+    #home-discovery-shelves > .music-section, .atlas-catalog-regions > .music-section { padding: 18px; }
+}
+@media (max-width: 700px) {
+    .home-heading { margin-bottom: 18px; }
+    .atlas-intro { margin-bottom: 20px; }
+    .atlas-intro h2 { font-size: 28px; letter-spacing: -.035em; }
+    .atlas-intro p { font-size: 12px; }
+    .atlas-territories { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: 150px 45px 132px; gap: 8px; }
+    .atlas-territory { padding: 16px; }
+    .atlas-coordinate { margin-bottom: 8px; }
+    .atlas-territory strong { font-size: 30px; }
+    .atlas-drift { grid-column: 1 / 9; }
+    .atlas-pulse { grid-column: 9 / -1; }
+    .atlas-pulse { padding-inline: 12px; }
+    .atlas-pulse strong { font-size: 25px; }
+    .atlas-pulse .atlas-genre { font-size: 11px; }
+    .atlas-pulse .atlas-entry { padding: 0; background: none; }
+    .atlas-pulse .atlas-entry > span { display: none; }
+    .atlas-bars { right: 8px; bottom: 26px; gap: 5px; height: 60px; opacity: .22; }
+    .atlas-bars i { width: 9px; }
+    .atlas-genre { margin-top: 8px; font-size: 11px; }
+    .atlas-entry { gap: 8px; font-size: 10px; padding: 6px 12px; }
+    .atlas-dusk strong { font-size: 25px; }
+    .atlas-dusk .atlas-entry { padding: 0; background: transparent; }
+    .atlas-drift .atlas-record { width: 118px; right: -32px; bottom: -12px; }
+    .atlas-spark .atlas-record { width: 100px; right: -28px; bottom: -12px; }
+    .atlas-map-note { font-size: 10px; }
+    #home-view .now-feature { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 14px 12px; margin-top: 22px; padding: 18px; }
+    #home-view .now-feature .feature-artwork { width: 48px; }
+    #home-view .now-feature .feature-copy h2 { font-size: 16px; }
+    #home-view .now-feature .feature-copy > p { font-size: 11px; }
+    #home-view .now-feature .feature-actions { grid-column: 3; grid-row: 2; flex-direction: column; }
+    #home-view .now-feature .feature-actions .button { flex: none; padding: 10px; min-width: 40px; min-height: 40px; }
+    #home-view .now-feature .feature-actions #home-queue-action { grid-column: auto; font-size: 0; gap: 0; }
+    #home-view .now-feature .feature-actions #home-queue-action .badge { font-size: 10px; }
+    #home-play-label { display: none; }
+    .atlas-room-shortcuts { gap: 8px; padding-top: 8px; }
+    .atlas-room-shortcuts button { font-size: 11px; gap: 7px; }
+    #home-discovery-shelves, .atlas-catalog-regions { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 22px; }
+    #home-discovery-shelves > .music-section, .atlas-catalog-regions > .music-section { grid-column: 1 / -1; padding: 18px 16px; }
+    #home-discovery-shelves .music-shelf-list, .atlas-catalog-regions .music-shelf-list { grid-auto-columns: minmax(112px, 43%); margin-inline: 0; padding-inline: 0; }
+    .atlas-catalog-regions .artist-shelf-list { grid-auto-columns: 88px; }
+    .section-heading h2 { font-size: 19px; }
+    .artist-hero { padding: 18px; }
+    #playlist-detail > .section-heading { padding: 20px; }
+    #player:not(.is-expanded), body.home-scrolled #player:not(.is-expanded) { border-radius: 22px; }
+}
+@media (max-width: 360px) {
+    .atlas-territories { grid-template-rows: 142px 48px 130px; }
+    .atlas-territory { padding: 13px; }
+    .atlas-pulse { padding-inline: 9px; }
+    .atlas-pulse strong { font-size: 22px; }
+    .atlas-coordinate { font-size: 9px; }
+    .atlas-pulse .atlas-entry { font-size: 9px; }
+    .atlas-pulse .atlas-genre { font-size: 10px; }
+    .atlas-genre { overflow-wrap: anywhere; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .atlas-territory { transition: none; }
+    :where(body.using-mouse) .atlas-territory:hover { transform: none; }
+}
+@media (forced-colors: active) {
+    .atlas-territory { background: Canvas; color: CanvasText; border: 1px solid ButtonText; }
+    .atlas-record, .atlas-bars, .atlas-dusk::after { display: none; }
+    .atlas-entry { background: Canvas; color: LinkText; }
+}

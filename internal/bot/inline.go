@@ -246,16 +246,16 @@ func inlineCallbackHandler(c *td.Client, cb *td.UpdateNewInlineCallbackQuery) er
 		botUsername := getBotUsername(c)
 		webAppURL := getWebAppURL(botUsername, ownerID)
 
-		if current := cache.ChatCache.GetPlayingTrack(ownerID); current != nil && current.TrackID == trackID {
+		if current := cache.ChatCache.GetPlayingTrack(ownerID); current != nil && current.TrackID == trackID && !current.IsVideo {
 			_ = cb.Answer(c, "This track is already playing.", nil)
 			return nil
 		}
 
 		moved := false
 		var matchedTrack *utils.PlayerCache
-		for _, track := range cache.ChatCache.GetQueue(ownerID) {
-			if track != nil && track.TrackID == trackID {
-				moved = cache.ChatCache.MoveTrackToFront(ownerID, track.TrackID)
+		for index, track := range cache.ChatCache.GetQueue(ownerID) {
+			if index > 0 && track != nil && track.TrackID == trackID && !track.IsVideo {
+				moved = cache.ChatCache.MoveTrackToFront(ownerID, track.TrackID, index)
 				matchedTrack = track
 				break
 			}
@@ -402,7 +402,7 @@ func handleInlinePlay(c *td.Client, inlineMsgID string, userID int64, trackID st
 			return
 		}
 
-		if _track := cache.ChatCache.GetTrackIfExists(userID, track.Id); _track != nil {
+		if _track := cache.ChatCache.GetTrackIfExists(userID, track.Id, false); _track != nil {
 			if _, editErr := updater.EditText(c, "Track already in queue or playing.", nil); editErr != nil {
 				c.Logger.Warn("Failed to edit PM text", "error", editErr)
 			}
@@ -421,7 +421,7 @@ func handleInlinePlay(c *td.Client, inlineMsgID string, userID int64, trackID st
 			SenderId: &td.MessageSenderUser{UserId: userID},
 		}
 
-		if err = handleSingleTrack(c, userMsg, updater, track, "", userID, false); err != nil {
+		if err = handleSingleTrack(c, userMsg, updater, track, "", userID, false, false); err != nil {
 			c.Logger.Warn("Failed to play inline track", "error", err)
 			if inlineMsgID != "" {
 				if editErr := editInlineRichHTML(c, inlineMsgID, "⚠️ <b>Failed to play track.</b>"); editErr != nil {

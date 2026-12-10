@@ -2,6 +2,7 @@ package webapp
 
 import (
 	"ashokshau/tg-web/internal/config"
+	"ashokshau/tg-web/internal/downloader"
 	"ashokshau/tg-web/internal/utils"
 	"encoding/json"
 	"errors"
@@ -96,6 +97,12 @@ func validateClientMessage(msg ClientMessage) error {
 	case "search", "play", "enqueue":
 		if utf8.RuneCountInString(strings.TrimSpace(msg.Query)) > maxSearchLength {
 			return errors.New("Searches can contain up to 200 characters.")
+		}
+		if msg.Track != nil && msg.Track.IsVideo {
+			track := playerCacheFromTrack(msg.Track, "")
+			if err := downloader.ValidateVideoSource(track.Platform, track.URL, track.TrackID); err != nil {
+				return err
+			}
 		}
 		if msg.Track != nil && !allowedTrackDuration(msg.Track.Duration) {
 			return errors.New("This track exceeds the room’s playback duration limit.")

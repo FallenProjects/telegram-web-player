@@ -17,11 +17,22 @@ import (
 )
 
 func DlCachedTrack(cached *utils.PlayerCache, bot *td.Client, message *td.Message) (path string, err error) {
+	if cached.IsVideo && cached.Platform != utils.Telegram {
+		if err := ValidateVideoSource(cached.Platform, cached.URL, cached.TrackID); err != nil {
+			return "", err
+		}
+	}
 	if cached.Platform == utils.DirectLink {
 		return cached.URL, nil
 	}
 	finished := disk.Downloading()
 	defer func() {
+		if err == nil && cached.IsVideo {
+			err = ValidateVideoFile(path)
+			if err != nil {
+				path = ""
+			}
+		}
 		if err == nil {
 			disk.Fresh(path)
 		}
@@ -47,6 +58,11 @@ func downloadViaWrapper(cached *utils.PlayerCache, dlBot *td.Client) (string, er
 	wrapper := NewDlWrapper(cached.URL)
 	if !wrapper.IsValid() {
 		return "", fmt.Errorf("invalid cached URL: %s", cached.URL)
+	}
+
+	if cached.IsVideo {
+		// Do not reuse audio-only CDN URLs or remotely resolved audio metadata.
+		return wrapper.DownloadTrack(&utils.TrackInfo{Id: cached.TrackID, URL: cached.URL, Platform: cached.Platform}, true)
 	}
 
 	track, err := wrapper.GetTrack()

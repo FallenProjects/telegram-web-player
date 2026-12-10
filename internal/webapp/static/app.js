@@ -16,6 +16,84 @@ for (const [id, element] of Object.entries(dom)) if (!element) throw new Error(`
 const appearance = createAppearance({ telegram, native: platform.isTelegramWebApp, preferences, onSelect: manual => { if (manual) haptic('selection'); refreshFallbackArtwork(); atmosphere.refresh(); } });
 on('dispose', () => appearance.dispose());
 const playback = createPlayback(dom['music-audio']);
+const videoElement = dom['music-audio'];
+const videoStage = document.querySelector('.player-video-stage');
+const videoControls = document.getElementById('player-video-controls');
+const videoRequest = document.getElementById('player-video-request');
+const videoFullscreen = document.getElementById('player-video-fullscreen');
+let videoView = true, videoIdentity = '', videoAudioFallback = false;
+function exitVideoFullscreen() {
+    if (document.fullscreenElement === videoStage || document.fullscreenElement === videoElement) document.exitFullscreen?.().catch(() => {});
+    if (videoElement.webkitDisplayingFullscreen) { try { videoElement.webkitExitFullscreen?.(); } catch { /* Already exiting. */ } }
+}
+function supportsVideoRequest(track) { return track?.platform === 'youtube' && Boolean(track.id || track.url); }
+function renderVideo() {
+    const track = state.room?.track;
+    const identity = track ? `${track.id}:${track.isVideo}:${track.videoUrl}:${track.audioUrl}` : '';
+    if (identity !== videoIdentity) { exitVideoFullscreen(); videoIdentity = identity; videoAudioFallback = false; }
+    const isVideo = Boolean(track?.isVideo);
+    const visible = isVideo && videoView && state.expandedPlayer;
+    if (!visible) exitVideoFullscreen();
+    dom.player.dataset.video = String(visible);
+    videoStage.hidden = !visible;
+    dom.player.querySelector('.player-artwork').hidden = visible;
+    videoControls.hidden = !isVideo;
+    const toggle = videoControls.querySelector('button');
+    toggle.setAttribute('aria-pressed', String(videoView));
+    toggle.setAttribute('aria-label', videoView ? 'Switch to audio view' : 'Switch to video view');
+    toggle.title = videoView ? 'Audio view · keep listening without video' : 'Video view · watch on this device';
+    for (const label of toggle.querySelectorAll('[data-video-view]')) label.classList.toggle('is-selected', (label.dataset.videoView === 'video') === videoView);
+    videoRequest.hidden = !track || isVideo || !supportsVideoRequest(track);
+    videoRequest.disabled = !canPlay() || track?.ready === false;
+    videoRequest.textContent = canControl() ? 'Play video' : 'Queue video';
+    videoRequest.title = canControl() ? 'Restart this track as video for the room' : 'Add a video version to the room queue';
+    renderVideoStatus();
+}
+function renderVideoStatus() {
+    const track = state.room?.track;
+    const visible = dom.player.dataset.video === 'true';
+    const audioOnly = videoAudioFallback || (videoElement.readyState >= 1 && !videoElement.videoWidth);
+    text('player-video-note', visible ? audioOnly ? 'Video unavailable · Audio is still playing. Switch to Audio.' : track?.ready === false ? 'Preparing video…' : videoElement.readyState < 2 ? 'Loading video…' : '' : '');
+    videoFullscreen.disabled = !visible || videoElement.readyState < 1 || audioOnly;
+    videoFullscreen.hidden = !(videoStage.requestFullscreen || videoElement.webkitEnterFullscreen);
+}
+// Paused WebViews can coalesce readiness events during seek/source changes.
+// The existing room-clock tick also reconciles the overlay against actual media state.
+on('progress', renderVideoStatus);
+async function fullscreenVideo() {
+    if (videoFullscreen.disabled) return;
+    if (document.fullscreenElement === videoStage) { await document.exitFullscreen(); return; }
+    // Invoke fullscreen directly in the click gesture; Telegram fullscreen is app-only.
+    try {
+        if (videoStage.requestFullscreen) await videoStage.requestFullscreen();
+        else if (videoElement.webkitEnterFullscreen) videoElement.webkitEnterFullscreen();
+        else notify('Video fullscreen is unavailable on this device.', 'warning');
+    } catch {
+        try {
+            if (!videoElement.webkitEnterFullscreen) throw new Error('Unavailable');
+            videoElement.webkitEnterFullscreen();
+        } catch { notify('Fullscreen couldn’t open. You can keep watching inline.', 'warning'); }
+    }
+}
+function requestCurrentVideo() {
+    const track = state.room?.track;
+    if (!canPlay() || !track || track.isVideo || !supportsVideoRequest(track)) return;
+    videoView = true;
+    requestTrack({ ...track, isVideo: true }, canControl());
+    if (!canControl()) notify('Video version added to the room queue.');
+}
+on('media-metadata', renderVideo);
+on('video-fallback', () => { videoAudioFallback = true; renderVideo(); });
+const videoRenderEvents = ['loadeddata', 'emptied', 'canplay', 'seeked', 'playing'];
+for (const event of videoRenderEvents) videoElement.addEventListener(event, renderVideo);
+on('dispose', () => {
+    for (const event of videoRenderEvents) videoElement.removeEventListener(event, renderVideo);
+});
+document.addEventListener('fullscreenchange', () => {
+    const active = document.fullscreenElement === videoStage;
+    videoFullscreen.setAttribute('aria-label', active ? 'Exit fullscreen video' : 'Fullscreen video');
+    videoFullscreen.setAttribute('aria-pressed', String(active));
+});
 const lyrics = createLyrics({ player: dom.player, stage: document.getElementById('lyrics-stage'), panel: document.getElementById('lyrics-panel'), status: document.getElementById('lyrics-status'), lines: document.getElementById('lyrics-lines'), headerTitle: document.getElementById('player-heading'), headerSubtitle: document.getElementById('player-lyrics-artist'), triggers: document.querySelectorAll('[data-action="open-lyrics"]'), seek: seconds => playback.seek(seconds), nativeBack: platform.supportsNativeBack });
 document.getElementById('lyrics-back').addEventListener('click', () => lyrics.close());
 function setPlayerChrome(color) {
@@ -47,7 +125,7 @@ function changed(key, value) { const next = JSON.stringify(value); if (renderKey
 function renderBotProfile() {
     const profile = state.botProfile;
     if (!profile || typeof profile !== 'object') return;
-    const name = typeof profile.name === 'string' && profile.name.trim() ? profile.name.trim() : 'SyncTune';
+    const name = 'Sylphira Music';
     const username = typeof profile.username === 'string' && /^[a-zA-Z0-9_]{5,32}$/.test(profile.username) ? profile.username : '';
     const count = Number(profile.monthlyActiveUsers);
     for (const node of document.querySelectorAll('[data-bot-name]')) { node.textContent = name; node.title = name; }
@@ -87,7 +165,7 @@ function participant(user, { voiceParticipant = false } = {}) {
 }
 
 const wideLayout = matchMedia('(min-width: 1100px)');
-const viewTitles = new Map([['home', 'SyncTune'], ['search', 'Search'], ['queue', 'Queue'], ['library', 'Library'], ['playlist', 'Playlist'], ['music-collection', 'Collection'], ['artists', 'Artists'], ['artist', 'Artist'], ['profile', 'Settings'], ['settings', 'Settings'], ['mix', 'Similar tracks'], ['history', 'Recently played']]);
+const viewTitles = new Map([['home', 'Sylphira Music'], ['search', 'Search'], ['queue', 'Queue'], ['library', 'Library'], ['playlist', 'Playlist'], ['music-collection', 'Collection'], ['artists', 'Artists'], ['artist', 'Artist'], ['profile', 'Settings'], ['settings', 'Settings'], ['mix', 'Similar tracks'], ['history', 'Recently played']]);
 const settingsTitles = new Map([['account', 'Account'], ['playback', 'Playback'], ['appearance', 'Appearance'], ['room', 'Room settings'], ['partner', 'Partner access']]);
 let settingsSection = 'playback';
 function openSettings(section) {
@@ -147,14 +225,14 @@ function navigate(view, { focus = true } = {}) {
 function renderPageTitle() {
     if (state.view === 'home') {
         const name = document.getElementById('home-title')?.textContent;
-        let title = 'SyncTune';
+        let title = 'Sylphira Music';
         if (document.documentElement.classList.contains('telegram-title-slot')) title = name || 'Home';
-        else if (name && name !== 'Home') title = `SyncTune · ${name}`;
+        else if (name && name !== 'Home') title = `Sylphira Music · ${name}`;
         text('page-title', title);
         return;
     }
     const title = state.view === 'settings' ? settingsTitles.get(settingsSection) : state.view === 'playlist' ? selectedPlaylist()?.name : viewTitles.get(state.view);
-    text('page-title', title || 'SyncTune');
+    text('page-title', title || 'Sylphira Music');
 }
 function updateBackButton() {
     document.body.classList.toggle('conversation-open', state.chat.open || state.voice.open);
@@ -180,7 +258,7 @@ function collapsePlayer() {
     if (expandedFocus?.isConnected) expandedFocus.focus({ preventScroll: true }); renderPlayerView(); renderListening(); updateBackButton();
 }
 function renderPlayerView() {
-    lyrics.viewChanged();
+    lyrics.viewChanged(); renderVideo();
     const expanded = state.expandedPlayer;
     atmosphere.setExpanded(expanded);
     dom['player-seek'].tabIndex = !expanded && matchMedia('(max-width: 699px)').matches ? -1 : 0;
@@ -301,7 +379,7 @@ function renderPermissions() {
     renderPartnerInvite();
     text('profile-role', permissions.isAdmin ? 'Room admin' : permissions.isAuth ? 'Authorized user' : 'Listener');
     for (const node of document.querySelectorAll('[data-permission]')) node.disabled = node.dataset.permission === 'settings' ? !canManageSettings() : node.dataset.permission === 'control' ? !canControl() : !canPlay();
-    for (const node of dom['player'].querySelectorAll('[data-permission]')) node.disabled = !(node.dataset.permission === 'settings' ? canManageSettings() : canControl()) || !state.room?.track;
+    for (const node of dom['player'].querySelectorAll('[data-permission]')) node.disabled = !(node.dataset.permission === 'settings' ? canManageSettings() : node.dataset.permission === 'play' ? canPlay() : canControl()) || !state.room?.track;
     dom['room-admin-settings'].hidden = !permissions.isAdmin;
     dom['voice-admin-controls'].hidden = !permissions.isAdmin;
     dom['account-message-state'].hidden = !permissions.allowsWriteToPM;
@@ -313,7 +391,7 @@ function renderPermissions() {
     dom['home-play-action'].disabled = !canControl() || !state.room?.track || state.room.track.ready === false;
     dom['music-collection-play'].disabled = !canControl() || !musicCollectionTracks.length;
     dom['artist-play'].disabled = !canControl() || !artistSongs.length;
-    renderChatSettings();
+    renderChatSettings(); renderVideo();
     renderQueue(); renderSearch(); renderMix(); renderHistory(); renderPlaylistDetail(); renderVoiceState(); renderChatStatus(); choices.refresh();
     if (!dom['home-trending'].hidden) refreshTracks('home-trending-tracks');
 }
@@ -1048,7 +1126,7 @@ function renderVoiceLocal() {
 }
 
 const pendingActions = new Map();
-const localActions = new Set(['select-playlist','workspace-back','toggle-passcode','expand-player','collapse-player','open-lyrics','open-listeners','close-listeners','open-chat','close-chat','open-voice','voice-settings','clear-search','sleep-focus','cancel-dialog','open-settings','create-playlist','rename-playlist','save-track','save-current','share-track','share-current','clear-queue','stop-room','clear-history','remove-history','find-music','write-access','toggle-autoplay','track-menu','open-music-collection','open-music-artist','play-music-artist','retry-music-discovery']);
+const localActions = new Set(['toggle-video','video-fullscreen','select-playlist','workspace-back','toggle-passcode','expand-player','collapse-player','open-lyrics','open-listeners','close-listeners','open-chat','close-chat','open-voice','voice-settings','clear-search','sleep-focus','cancel-dialog','open-settings','create-playlist','rename-playlist','save-track','save-current','share-track','share-current','clear-queue','stop-room','clear-history','remove-history','find-music','write-access','toggle-autoplay','track-menu','open-music-collection','open-music-artist','play-music-artist','retry-music-discovery']);
 let sharing = false;
 async function shareTrack(track) {
     if (!track?.url || sharing) return;
@@ -1127,6 +1205,9 @@ function triggerPlayPause() {
 }
 
 const actions = {
+    'toggle-video': () => { videoView = !videoView; renderVideo(); },
+    'video-fullscreen': fullscreenVideo,
+    'play-current-video': requestCurrentVideo,
     'find-music': () => navigate('search'),
     'workspace-back': () => navigate(backView()),
     'toggle-passcode': button => {
@@ -1186,7 +1267,16 @@ document.addEventListener('click', event => {
     const button = event.target.closest('button[data-action],button[data-nav]');
     if (!button || button.disabled) return;
     if (trackActionsMenu.open && trackActionsMenu.contains(button)) trackActionsMenu.close();
-    if (button.dataset.nav) { haptic('selection'); navigate(button.dataset.nav); return; }
+    if (button.dataset.nav) {
+        haptic('selection');
+        navigate(button.dataset.nav);
+        if (button.dataset.nav === 'search' && button.dataset.searchQuery) {
+            dom['search-input'].value = button.dataset.searchQuery;
+            dom['search-clear'].hidden = false;
+            search();
+        }
+        return;
+    }
     const action = button.dataset.action;
     const key = `${action}:${button.dataset.track || button.dataset.user || ''}`;
     const previous = pendingActions.get(key) || 0;
@@ -1214,7 +1304,7 @@ dom.player.addEventListener('touchstart', event => {
     playerSwipeStart = null;
     const lyricsOpen = lyrics.isOpen();
     if (!state.expandedPlayer || choices.isOpen() || (!lyricsOpen && dom.player.scrollTop > 2) || event.touches.length !== 1) return;
-    if (event.target.closest('.progress,.transport,.player-extras,.player-shortcuts,.player-track-copy,.player-save-button,.player-browser-back')) return;
+    if (event.target.closest('.progress,.transport,.player-extras,.player-shortcuts,.player-track-copy,.player-save-button,.player-browser-back,.player-video-stage,.player-video-controls,.player-video-request')) return;
     playerSwipeStart = { x: event.touches[0].clientX, y: event.touches[0].clientY, lyrics: lyricsOpen };
 }, { passive: true });
 dom.player.addEventListener('touchend', event => {

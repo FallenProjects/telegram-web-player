@@ -1,7 +1,8 @@
-// A single audio element follows the room clock. Local preferences never change room playback.
+// A single media element follows the room clock. Local preferences never change room playback.
 import { state, on, emit, notify, preferences, playbackPosition, canControl, send, safeURL } from './core.js';
 export function createPlayback(audio) {
     let source = '';
+    let failedVideoSource = '';
     let mediaAvailable = false;
     let hls = null;
     let generation = 0;
@@ -60,14 +61,16 @@ export function createPlayback(audio) {
         const parsed = new URL(url, location.origin);
         const isHls = /\.m3u8$/i.test(parsed.pathname) || /(?:format|type)=hls/i.test(parsed.search);
         if (isHls && !audio.canPlayType('application/vnd.apple.mpegurl')) {
-            if (!window.Hls?.isSupported()) { status('This device can’t play this track.'); return; }
+            if (!window.Hls?.isSupported()) { if (!fallbackToAudio()) status(state.room?.track?.isVideo ? 'Video unavailable on this device. Tap Retry, or choose another track.' : 'This device can’t play this track.'); return; }
             mediaAvailable = true;
             hls = new window.Hls({ enableWorker: true });
+            const currentHls = hls, currentGeneration = generation;
             hls.attachMedia(audio);
-            hls.on(window.Hls.Events.MEDIA_ATTACHED, () => hls?.loadSource(url));
-            hls.on(window.Hls.Events.MANIFEST_PARSED, () => { seekToRoom(); play(); });
+            hls.on(window.Hls.Events.MEDIA_ATTACHED, () => { if (currentGeneration === generation && hls === currentHls) hls.loadSource(url); });
+            hls.on(window.Hls.Events.MANIFEST_PARSED, () => { if (currentGeneration === generation) { seekToRoom(); play(); } });
             hls.on(window.Hls.Events.ERROR, (_, data) => {
-                if (!data.fatal) return;
+                if (currentGeneration !== generation || !data.fatal) return;
+                if (fallbackToAudio()) return;
                 if (retries++ < 2) {
                     if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) hls?.startLoad();
                     else if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) hls?.recoverMediaError();
@@ -76,10 +79,21 @@ export function createPlayback(audio) {
             });
         } else { mediaAvailable = true; audio.src = url; audio.load(); }
     }
+    function fallbackToAudio() {
+        const track = state.room?.track;
+        const fallback = safeURL(track?.audioUrl);
+        if (!track?.isVideo || source !== safeURL(track.videoUrl) || !fallback || fallback === source) return false;
+        failedVideoSource = source;
+        load(fallback); synchronize();
+        emit('video-fallback', { audioOnly: true });
+        notify('Video couldn’t load. Continuing with audio on this device.', 'warning');
+        return true;
+    }
     function synchronize() {
         if (disposed) return;
         const track = state.room?.track;
-        const url = track && track.ready !== false ? safeURL(track.audioUrl) : '';
+        const videoURL = track?.isVideo ? safeURL(track.videoUrl) : '';
+        const url = track && track.ready !== false ? (videoURL && videoURL !== failedVideoSource ? videoURL : safeURL(track.audioUrl)) : '';
         if (url !== source) load(url);
         if (track?.ready === false) { status('Preparing the track…'); return; }
         if (!track) { status(''); return; }
@@ -105,7 +119,7 @@ export function createPlayback(audio) {
         emit('tick');
     }
     const clock = setInterval(tick, 250);
-    audio.addEventListener('loadedmetadata', synchronize);
+    audio.addEventListener('loadedmetadata', () => { synchronize(); emit('media-metadata'); });
     audio.addEventListener('canplay', () => { clearBuffering(); seekToRoom(); play(); });
     audio.addEventListener('seeked', () => { observedTime = audio.currentTime; clearBuffering(); play(); });
     audio.addEventListener('timeupdate', () => { if (!audio.paused && Math.abs(audio.currentTime - observedTime) > .05) clearBuffering(); observedTime = audio.currentTime; });
@@ -118,7 +132,8 @@ export function createPlayback(audio) {
     });
     audio.addEventListener('error', () => {
         if (!source || !mediaAvailable || disposed) return;
-        status('This track is unavailable. Tap Retry.');
+        if (fallbackToAudio()) return;
+        status(state.room?.track?.isVideo ? 'Video unavailable on this device. Tap Retry, or choose another track.' : 'This track is unavailable. Tap Retry.');
         if (retries++ < 2) {
             const currentGeneration = generation;
             retryTimer = setTimeout(() => {
@@ -136,7 +151,7 @@ export function createPlayback(audio) {
     window.addEventListener('pageshow', e => { if (e.persisted) synchronize(); });
     return {
         join,
-        retry() { if (source) { const url = source; source = ''; load(url); synchronize(); } },
+        retry() { if (source) { failedVideoSource = ''; const url = source; source = ''; load(url); synchronize(); } },
         toggle() { if (!canControl() || !state.room?.track) return; if (!state.joinedListening) join(); send(state.room.playback.status === 'playing' ? 'pause' : 'resume'); },
         seek(seconds) {
             if (!canControl() || !state.room?.track || !Number.isFinite(seconds) || seconds < 0 || (state.room.track.duration > 0 && seconds > state.room.track.duration)) return;

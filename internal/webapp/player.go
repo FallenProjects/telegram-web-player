@@ -14,6 +14,7 @@ import (
 	"ashokshau/tg-web/internal/disk"
 	"ashokshau/tg-web/internal/utils"
 	"context"
+	"net/url"
 	"strconv"
 	"strings"
 	"sync"
@@ -35,6 +36,8 @@ type TrackData struct {
 	Artist    string `json:"artist"`
 	Duration  int32  `json:"duration"`
 	AudioURL  string `json:"audioUrl,omitempty"`
+	IsVideo   bool   `json:"isVideo"`
+	VideoURL  string `json:"videoUrl,omitempty"`
 	Thumbnail string `json:"thumbnail"`
 	Platform  string `json:"platform"`
 	User      string `json:"user"`
@@ -63,20 +66,21 @@ type EventMessage struct {
 }
 
 type RoomState struct {
-	mu              sync.Mutex
-	RoomID          int64
-	Status          string  // "playing", "paused", "stopped"
-	Position        float64 // position at ServerTime
-	ServerTime      int64   // epoch ms
-	BotClient       *td.Client
-	graceTimer      *time.Timer
-	trackEndTimer   *time.Timer
-	currentTrackID  string
-	isTransitioning bool
-	transitionID    uint64
-	nextTracks      []*utils.PlayerCache
-	autoplaySeed    *utils.PlayerCache
-	autoplayCancel  context.CancelFunc
+	mu                sync.Mutex
+	RoomID            int64
+	Status            string  // "playing", "paused", "stopped"
+	Position          float64 // position at ServerTime
+	ServerTime        int64   // epoch ms
+	BotClient         *td.Client
+	graceTimer        *time.Timer
+	trackEndTimer     *time.Timer
+	currentTrackID    string
+	currentTrackVideo bool
+	isTransitioning   bool
+	transitionID      uint64
+	nextTracks        []*utils.PlayerCache
+	autoplaySeed      *utils.PlayerCache
+	autoplayCancel    context.CancelFunc
 }
 
 type WebAppPlayerManager struct {
@@ -138,7 +142,7 @@ func (m *WebAppPlayerManager) playTrack(bot *td.Client, chatID int64, track *uti
 	room := m.getOrCreate(bot, chatID)
 	room.mu.Lock()
 	current := cache.ChatCache.GetPlayingTrack(chatID)
-	if track == nil || current == nil || current.TrackID != track.TrackID {
+	if track == nil || current == nil || current.TrackID != track.TrackID || current.IsVideo != track.IsVideo {
 		room.mu.Unlock()
 		return
 	}
@@ -149,6 +153,7 @@ func (m *WebAppPlayerManager) playTrack(bot *td.Client, chatID int64, track *uti
 	room.isTransitioning = false
 
 	room.currentTrackID = track.TrackID
+	room.currentTrackVideo = track.IsVideo
 	disk.SetPlaying(chatID, track.FilePath)
 	room.scheduleTrackEndTimerLocked(track.Duration, 0)
 
@@ -183,18 +188,19 @@ func (r *RoomState) scheduleTrackEndTimerLocked(durationSec int32, startPosSec f
 
 	chatID := r.RoomID
 	trackID := r.currentTrackID
+	video := r.currentTrackVideo
 	d := time.Duration(remSec * float64(time.Second))
 
 	r.trackEndTimer = time.AfterFunc(d, func() {
 		r.mu.Lock()
-		if r.Status != "playing" || r.currentTrackID != trackID {
+		if r.Status != "playing" || r.currentTrackID != trackID || r.currentTrackVideo != video {
 			r.mu.Unlock()
 			return
 		}
 		bot := r.BotClient
 		r.mu.Unlock()
 
-		_ = playNextForTrack(bot, chatID, trackID)
+		_ = playNextForTrack(bot, chatID, trackID, video)
 	})
 }
 
@@ -263,6 +269,7 @@ func (m *WebAppPlayerManager) Resume(c *td.Client, chatID int64) (float64, error
 	track := cache.ChatCache.GetPlayingTrack(chatID)
 	if track != nil {
 		room.currentTrackID = track.TrackID
+		room.currentTrackVideo = track.IsVideo
 		room.scheduleTrackEndTimerLocked(track.Duration, pos)
 	}
 	room.mu.Unlock()
@@ -286,6 +293,7 @@ func (m *WebAppPlayerManager) SeekRoom(c *td.Client, chatID int64, seconds float
 	pos := room.Position
 	if room.Status == "playing" && track != nil {
 		room.currentTrackID = track.TrackID
+		room.currentTrackVideo = track.IsVideo
 		room.scheduleTrackEndTimerLocked(track.Duration, pos)
 	}
 	room.mu.Unlock()
@@ -327,8 +335,28 @@ func trackDataFromCache(track *utils.PlayerCache) *TrackData {
 	return &TrackData{
 		ID: track.TrackID, Ready: track.FilePath != "", Title: track.Name,
 		Artist: track.Channel, Duration: track.Duration, Thumbnail: track.Thumbnail,
-		Platform: track.Platform, User: track.User, URL: track.URL,
+		Platform: track.Platform, User: track.User, URL: track.URL, IsVideo: track.IsVideo,
 	}
+}
+
+func trackDataForRoom(track *utils.PlayerCache, chatID int64) *TrackData {
+	data := trackDataFromCache(track)
+	if !data.Ready {
+		return data
+	}
+	mode := "audio"
+	if track.IsVideo {
+		mode = "video"
+	}
+	data.AudioURL = "/stream?track_id=" + url.QueryEscape(track.TrackID) + "&chat_id=" + strconv.FormatInt(chatID, 10) + "&media=" + mode
+	if track.IsVideo {
+		data.VideoURL = data.AudioURL
+	} else if !strings.EqualFold(track.Platform, utils.Spotify) && (strings.HasPrefix(track.FilePath, "http://") || strings.HasPrefix(track.FilePath, "https://")) {
+		data.AudioURL = track.FilePath
+	} else if track.Platform == utils.DirectLink {
+		data.AudioURL = track.URL
+	}
+	return data
 }
 
 func (m *WebAppPlayerManager) GetRoomStateData(c *td.Client, chatID int64) RoomStateData {
@@ -336,6 +364,7 @@ func (m *WebAppPlayerManager) GetRoomStateData(c *td.Client, chatID int64) RoomS
 	snapshotTime := time.Now().UnixMilli()
 	room.mu.Lock()
 	currentTrackID := room.currentTrackID
+	currentTrackVideo := room.currentTrackVideo
 	status := room.Status
 	pos := room.Position
 	sTime := room.ServerTime
@@ -358,25 +387,17 @@ func (m *WebAppPlayerManager) GetRoomStateData(c *td.Client, chatID int64) RoomS
 	}
 	var trackData *TrackData
 	if playingTrack != nil {
-		isReady := currentTrackID == playingTrack.TrackID && status != "loading" && (playingTrack.FilePath != "" || playingTrack.Platform == utils.DirectLink)
+		isReady := currentTrackID == playingTrack.TrackID && currentTrackVideo == playingTrack.IsVideo && status != "loading" && (playingTrack.FilePath != "" || playingTrack.Platform == utils.DirectLink)
 		if !isReady {
 			pos = 0
 		}
 
-		audioURL := "/stream?track_id=" + playingTrack.TrackID + "&chat_id=" + strconv.FormatInt(chatID, 10)
-		if !strings.EqualFold(playingTrack.Platform, utils.Spotify) && playingTrack.FilePath != "" && (strings.HasPrefix(playingTrack.FilePath, "http://") || strings.HasPrefix(playingTrack.FilePath, "https://")) {
-			audioURL = playingTrack.FilePath
-		} else if playingTrack.Platform == utils.DirectLink && (strings.HasPrefix(playingTrack.URL, "http://") || strings.HasPrefix(playingTrack.URL, "https://")) {
-			audioURL = playingTrack.URL
-		}
-
+		trackData = trackDataForRoom(playingTrack, chatID)
+		trackData.Ready = isReady
 		if !isReady {
-			audioURL = ""
+			trackData.AudioURL, trackData.VideoURL = "", ""
 			status = "loading"
 		}
-		trackData = trackDataFromCache(playingTrack)
-		trackData.Ready = isReady
-		trackData.AudioURL = audioURL
 	} else {
 		status = "stopped"
 		pos = 0
@@ -388,12 +409,12 @@ func (m *WebAppPlayerManager) GetRoomStateData(c *td.Client, chatID int64) RoomS
 			if q == nil {
 				continue
 			}
-			queueData = append(queueData, trackDataFromCache(q))
+			queueData = append(queueData, trackDataForRoom(q, chatID))
 		}
 	}
 	for _, next := range preparedTracks {
 		if next != nil {
-			queueData = append(queueData, trackDataFromCache(next))
+			queueData = append(queueData, trackDataForRoom(next, chatID))
 		}
 	}
 

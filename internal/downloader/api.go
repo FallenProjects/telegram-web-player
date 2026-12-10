@@ -162,7 +162,12 @@ func (a *apiData) getTrack() (*utils.TrackInfo, error) {
 
 // downloadTrack downloads a track using the API. If the track is a YouTube video and video format is requested,
 func (a *apiData) downloadTrack(info *utils.TrackInfo, video bool) (string, error) {
-	// if the track is from YouTube and video:true
+	if video {
+		if err := ValidateVideoSource(info.Platform, info.URL, info.Id); err != nil {
+			return "", err
+		}
+	}
+	// Video must never fall back to an audio-only API download.
 	yt := newYouTubeData(a.Query)
 	if info.Platform == utils.YouTube && video {
 		return yt.downloadTrack(info, video)

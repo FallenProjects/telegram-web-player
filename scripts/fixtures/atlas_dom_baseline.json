@@ -1,0 +1,1389 @@
+{
+  "baseline": "b1c21104b3018082dd8eb9b62dcc0c0f31e1cdb8",
+  "ids": {
+    "app": {
+      "tag": "div",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "workspace-back": {
+      "tag": "button",
+      "attrs": {
+        "data-action": "workspace-back",
+        "hidden": null
+      }
+    },
+    "page-title": {
+      "tag": "span",
+      "attrs": {}
+    },
+    "connection-dot": {
+      "tag": "span",
+      "attrs": {}
+    },
+    "connection-label": {
+      "tag": "span",
+      "attrs": {}
+    },
+    "listener-count": {
+      "tag": "button",
+      "attrs": {
+        "data-action": "open-listeners",
+        "aria-controls": "listeners-panel"
+      }
+    },
+    "chat-unread": {
+      "tag": "span",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "voice-header-label": {
+      "tag": "span",
+      "attrs": {}
+    },
+    "header-avatar": {
+      "tag": "button",
+      "attrs": {
+        "data-nav": "profile"
+      }
+    },
+    "sidebar-playlists": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "workspace": {
+      "tag": "main",
+      "attrs": {}
+    },
+    "connection-banner": {
+      "tag": "div",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "connection-detail": {
+      "tag": "span",
+      "attrs": {}
+    },
+    "home-view": {
+      "tag": "section",
+      "attrs": {}
+    },
+    "home-title": {
+      "tag": "h1",
+      "attrs": {}
+    },
+    "home-artwork": {
+      "tag": "img",
+      "attrs": {}
+    },
+    "home-track-title": {
+      "tag": "h2",
+      "attrs": {}
+    },
+    "home-track-artist": {
+      "tag": "p",
+      "attrs": {}
+    },
+    "home-track-status": {
+      "tag": "span",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "home-requester": {
+      "tag": "p",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "home-main-action": {
+      "tag": "button",
+      "attrs": {
+        "data-nav": "search"
+      }
+    },
+    "home-play-action": {
+      "tag": "button",
+      "attrs": {
+        "data-action": "play-pause",
+        "data-permission": "control",
+        "hidden": null
+      }
+    },
+    "home-play-icon": {
+      "tag": "use",
+      "attrs": {}
+    },
+    "home-play-label": {
+      "tag": "span",
+      "attrs": {}
+    },
+    "home-queue-action": {
+      "tag": "button",
+      "attrs": {
+        "data-nav": "queue",
+        "hidden": null
+      }
+    },
+    "home-queue-count": {
+      "tag": "span",
+      "attrs": {}
+    },
+    "home-recommendations": {
+      "tag": "section",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "home-recommendations-title": {
+      "tag": "h2",
+      "attrs": {}
+    },
+    "home-autoplay-control": {
+      "tag": "label",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "home-autoplay": {
+      "tag": "input",
+      "attrs": {
+        "data-permission": "settings",
+        "type": "checkbox"
+      }
+    },
+    "home-recommendation-tracks": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "home-discovery-shelves": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "home-trending": {
+      "tag": "section",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "home-trending-title": {
+      "tag": "h2",
+      "attrs": {}
+    },
+    "home-trending-tracks": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "home-charts": {
+      "tag": "section",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "home-charts-title": {
+      "tag": "h2",
+      "attrs": {}
+    },
+    "home-charts-region": {
+      "tag": "p",
+      "attrs": {}
+    },
+    "home-charts-items": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "home-languages": {
+      "tag": "section",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "home-languages-title": {
+      "tag": "h2",
+      "attrs": {}
+    },
+    "home-languages-items": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "home-artists": {
+      "tag": "section",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "home-artists-title": {
+      "tag": "h2",
+      "attrs": {}
+    },
+    "home-artists-items": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "home-recent": {
+      "tag": "section",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "home-recent-title": {
+      "tag": "h2",
+      "attrs": {}
+    },
+    "home-recent-tracks": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "home-albums": {
+      "tag": "section",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "home-albums-title": {
+      "tag": "h2",
+      "attrs": {}
+    },
+    "home-albums-items": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "home-playlists": {
+      "tag": "section",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "home-playlists-title": {
+      "tag": "h2",
+      "attrs": {}
+    },
+    "home-playlists-items": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "home-mixes": {
+      "tag": "section",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "home-mixes-title": {
+      "tag": "h2",
+      "attrs": {}
+    },
+    "home-mixes-items": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "music-discovery-status": {
+      "tag": "p",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "home-tools-title": {
+      "tag": "h2",
+      "attrs": {}
+    },
+    "home-playlists-meta": {
+      "tag": "span",
+      "attrs": {}
+    },
+    "home-listeners-meta": {
+      "tag": "span",
+      "attrs": {}
+    },
+    "artists-view": {
+      "tag": "section",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "artists-title": {
+      "tag": "h1",
+      "attrs": {}
+    },
+    "artists-count": {
+      "tag": "p",
+      "attrs": {}
+    },
+    "artists-list": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "artist-view": {
+      "tag": "section",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "artist-title": {
+      "tag": "h1",
+      "attrs": {}
+    },
+    "artist-cover": {
+      "tag": "img",
+      "attrs": {}
+    },
+    "artist-subscribers": {
+      "tag": "p",
+      "attrs": {}
+    },
+    "artist-description": {
+      "tag": "p",
+      "attrs": {}
+    },
+    "artist-play": {
+      "tag": "button",
+      "attrs": {
+        "data-action": "play-music-artist",
+        "data-permission": "control"
+      }
+    },
+    "artist-songs-section": {
+      "tag": "section",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "artist-songs": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "artist-albums-section": {
+      "tag": "section",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "artist-albums": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "artist-singles-section": {
+      "tag": "section",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "artist-singles": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "artist-status": {
+      "tag": "p",
+      "attrs": {}
+    },
+    "music-collection-view": {
+      "tag": "section",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "music-collection-cover": {
+      "tag": "img",
+      "attrs": {}
+    },
+    "music-collection-title": {
+      "tag": "h1",
+      "attrs": {}
+    },
+    "music-collection-meta": {
+      "tag": "p",
+      "attrs": {}
+    },
+    "music-collection-play": {
+      "tag": "button",
+      "attrs": {
+        "data-action": "play-music-collection",
+        "type": "button"
+      }
+    },
+    "music-collection-tracks": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "mix-view": {
+      "tag": "section",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "mix-title": {
+      "tag": "h1",
+      "attrs": {}
+    },
+    "mix-summary": {
+      "tag": "p",
+      "attrs": {}
+    },
+    "mix-button": {
+      "tag": "input",
+      "attrs": {
+        "data-permission": "settings",
+        "type": "checkbox"
+      }
+    },
+    "mix-results": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "history-view": {
+      "tag": "section",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "recent-title": {
+      "tag": "h1",
+      "attrs": {}
+    },
+    "recent-count": {
+      "tag": "p",
+      "attrs": {}
+    },
+    "recent-tracks": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "search-view": {
+      "tag": "section",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "search-title": {
+      "tag": "h1",
+      "attrs": {}
+    },
+    "search-form": {
+      "tag": "form",
+      "attrs": {}
+    },
+    "search-input": {
+      "tag": "input",
+      "attrs": {
+        "type": "search"
+      }
+    },
+    "search-clear": {
+      "tag": "button",
+      "attrs": {
+        "data-action": "clear-search",
+        "type": "button",
+        "hidden": null
+      }
+    },
+    "search-summary": {
+      "tag": "p",
+      "attrs": {}
+    },
+    "search-results": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "library-view": {
+      "tag": "section",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "library-title": {
+      "tag": "h1",
+      "attrs": {}
+    },
+    "library-message": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "playlists-title": {
+      "tag": "h2",
+      "attrs": {}
+    },
+    "library-playlists": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "library-recent-section": {
+      "tag": "section",
+      "attrs": {}
+    },
+    "library-recent-title": {
+      "tag": "h2",
+      "attrs": {}
+    },
+    "library-recent-tracks": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "playlist-view": {
+      "tag": "section",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "playlist-detail": {
+      "tag": "div",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "playlist-detail-title": {
+      "tag": "h1",
+      "attrs": {}
+    },
+    "playlist-detail-meta": {
+      "tag": "p",
+      "attrs": {}
+    },
+    "playlist-tracks": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "queue-view": {
+      "tag": "section",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "queue-title": {
+      "tag": "h1",
+      "attrs": {}
+    },
+    "queue-mount": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "profile-view": {
+      "tag": "section",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "profile-title": {
+      "tag": "h1",
+      "attrs": {}
+    },
+    "profile-avatar": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "profile-name": {
+      "tag": "h2",
+      "attrs": {}
+    },
+    "profile-handle": {
+      "tag": "p",
+      "attrs": {}
+    },
+    "profile-role": {
+      "tag": "span",
+      "attrs": {}
+    },
+    "settings-navigation-title": {
+      "tag": "h2",
+      "attrs": {}
+    },
+    "sleep-status": {
+      "tag": "p",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "sleep-select": {
+      "tag": "select",
+      "attrs": {}
+    },
+    "appearance-title": {
+      "tag": "h2",
+      "attrs": {}
+    },
+    "theme-title": {
+      "tag": "h3",
+      "attrs": {}
+    },
+    "fullscreen-hint": {
+      "tag": "p",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "fullscreen-button": {
+      "tag": "button",
+      "attrs": {
+        "data-action": "fullscreen"
+      }
+    },
+    "room-title": {
+      "tag": "h2",
+      "attrs": {}
+    },
+    "room-admin-settings": {
+      "tag": "div",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "chat-settings-status": {
+      "tag": "p",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "chat-playback-title": {
+      "tag": "h3",
+      "attrs": {}
+    },
+    "chat-play-mode": {
+      "tag": "select",
+      "attrs": {}
+    },
+    "chat-admin-mode": {
+      "tag": "select",
+      "attrs": {}
+    },
+    "chat-autoplay": {
+      "tag": "input",
+      "attrs": {
+        "type": "checkbox"
+      }
+    },
+    "chat-playback-note": {
+      "tag": "p",
+      "attrs": {}
+    },
+    "group-chat-settings": {
+      "tag": "div",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "chat-cleanup-title": {
+      "tag": "h3",
+      "attrs": {}
+    },
+    "chat-auto-delete": {
+      "tag": "input",
+      "attrs": {
+        "type": "checkbox"
+      }
+    },
+    "chat-auto-delete-minutes": {
+      "tag": "select",
+      "attrs": {}
+    },
+    "chat-cmd-delete": {
+      "tag": "input",
+      "attrs": {
+        "type": "checkbox"
+      }
+    },
+    "chat-room-title": {
+      "tag": "h3",
+      "attrs": {}
+    },
+    "chat-enabled-toggle": {
+      "tag": "input",
+      "attrs": {
+        "type": "checkbox"
+      }
+    },
+    "chat-slow-title": {
+      "tag": "h3",
+      "attrs": {}
+    },
+    "chat-cooldown-value": {
+      "tag": "output",
+      "attrs": {}
+    },
+    "chat-cooldown-labels": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "chat-cooldown": {
+      "tag": "input",
+      "attrs": {
+        "type": "range"
+      }
+    },
+    "chat-slow-note": {
+      "tag": "p",
+      "attrs": {}
+    },
+    "chat-info-title": {
+      "tag": "h3",
+      "attrs": {}
+    },
+    "profile-room-id": {
+      "tag": "p",
+      "attrs": {}
+    },
+    "profile-connection": {
+      "tag": "span",
+      "attrs": {}
+    },
+    "chat-language-row": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "chat-language": {
+      "tag": "span",
+      "attrs": {}
+    },
+    "room-listeners": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "queue-rail": {
+      "tag": "aside",
+      "attrs": {}
+    },
+    "queue-now-group": {
+      "tag": "section",
+      "attrs": {}
+    },
+    "queue-now-title": {
+      "tag": "h3",
+      "attrs": {}
+    },
+    "queue-current": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "queue-next-group": {
+      "tag": "section",
+      "attrs": {}
+    },
+    "queue-next-title": {
+      "tag": "h3",
+      "attrs": {}
+    },
+    "queue-count": {
+      "tag": "span",
+      "attrs": {}
+    },
+    "queue-tracks": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "queue-empty": {
+      "tag": "div",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "player": {
+      "tag": "footer",
+      "attrs": {}
+    },
+    "lyrics-back": {
+      "tag": "button",
+      "attrs": {
+        "type": "button",
+        "hidden": null
+      }
+    },
+    "player-heading": {
+      "tag": "strong",
+      "attrs": {}
+    },
+    "player-lyrics-artist": {
+      "tag": "span",
+      "attrs": {}
+    },
+    "lyrics-stage": {
+      "tag": "div",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "lyrics-panel": {
+      "tag": "section",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "lyrics-status": {
+      "tag": "p",
+      "attrs": {}
+    },
+    "lyrics-lines": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "player-artwork": {
+      "tag": "img",
+      "attrs": {}
+    },
+    "player-title": {
+      "tag": "strong",
+      "attrs": {}
+    },
+    "player-artist": {
+      "tag": "span",
+      "attrs": {}
+    },
+    "player-status": {
+      "tag": "span",
+      "attrs": {}
+    },
+    "player-save-button": {
+      "tag": "button",
+      "attrs": {
+        "data-action": "save-current",
+        "type": "button"
+      }
+    },
+    "player-elapsed": {
+      "tag": "span",
+      "attrs": {}
+    },
+    "player-seek": {
+      "tag": "input",
+      "attrs": {
+        "data-permission": "control",
+        "type": "range"
+      }
+    },
+    "player-remaining": {
+      "tag": "span",
+      "attrs": {}
+    },
+    "play-button": {
+      "tag": "button",
+      "attrs": {
+        "data-action": "play-pause",
+        "data-permission": "control"
+      }
+    },
+    "play-icon": {
+      "tag": "use",
+      "attrs": {}
+    },
+    "volume-button": {
+      "tag": "button",
+      "attrs": {
+        "data-action": "mute-music"
+      }
+    },
+    "volume-icon": {
+      "tag": "use",
+      "attrs": {}
+    },
+    "player-volume": {
+      "tag": "input",
+      "attrs": {
+        "type": "range"
+      }
+    },
+    "player-view-button": {
+      "tag": "button",
+      "attrs": {
+        "data-action": "expand-player"
+      }
+    },
+    "player-sleep-button": {
+      "tag": "button",
+      "attrs": {
+        "data-action": "sleep-focus"
+      }
+    },
+    "player-lyrics-shortcut": {
+      "tag": "button",
+      "attrs": {
+        "data-action": "open-lyrics",
+        "type": "button"
+      }
+    },
+    "player-share-button": {
+      "tag": "button",
+      "attrs": {
+        "data-action": "share-current",
+        "type": "button"
+      }
+    },
+    "track-actions-menu": {
+      "tag": "dialog",
+      "attrs": {}
+    },
+    "track-actions-title": {
+      "tag": "h2",
+      "attrs": {}
+    },
+    "player-atmosphere": {
+      "tag": "div",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "player-backdrop": {
+      "tag": "img",
+      "attrs": {}
+    },
+    "listen-banner": {
+      "tag": "div",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "chat-panel": {
+      "tag": "section",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "chat-title": {
+      "tag": "h2",
+      "attrs": {}
+    },
+    "chat-state": {
+      "tag": "p",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "chat-messages": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "chat-form": {
+      "tag": "form",
+      "attrs": {}
+    },
+    "chat-self-avatar": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "chat-input": {
+      "tag": "input",
+      "attrs": {
+        "type": "text"
+      }
+    },
+    "chat-send": {
+      "tag": "button",
+      "attrs": {
+        "type": "submit"
+      }
+    },
+    "chat-composer-state": {
+      "tag": "span",
+      "attrs": {}
+    },
+    "voice-panel": {
+      "tag": "section",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "voice-title": {
+      "tag": "h2",
+      "attrs": {}
+    },
+    "voice-connection": {
+      "tag": "p",
+      "attrs": {}
+    },
+    "voice-settings-button": {
+      "tag": "button",
+      "attrs": {
+        "data-action": "voice-settings",
+        "aria-controls": "voice-settings"
+      }
+    },
+    "voice-settings": {
+      "tag": "section",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "voice-noise-toggle": {
+      "tag": "input",
+      "attrs": {
+        "type": "checkbox"
+      }
+    },
+    "voice-admin-controls": {
+      "tag": "div",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "voice-join-policy": {
+      "tag": "button",
+      "attrs": {
+        "data-action": "voice-join-policy"
+      }
+    },
+    "voice-settings-note": {
+      "tag": "p",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "voice-participants": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "voice-join": {
+      "tag": "button",
+      "attrs": {
+        "data-action": "join-voice"
+      }
+    },
+    "voice-mic": {
+      "tag": "button",
+      "attrs": {
+        "data-action": "voice-mic",
+        "hidden": null
+      }
+    },
+    "voice-mic-icon": {
+      "tag": "use",
+      "attrs": {}
+    },
+    "voice-mic-label": {
+      "tag": "span",
+      "attrs": {}
+    },
+    "voice-speaker": {
+      "tag": "button",
+      "attrs": {
+        "data-action": "voice-speaker",
+        "hidden": null
+      }
+    },
+    "voice-leave": {
+      "tag": "button",
+      "attrs": {
+        "data-action": "leave-voice",
+        "hidden": null
+      }
+    },
+    "listeners-panel": {
+      "tag": "section",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "listeners-title": {
+      "tag": "h2",
+      "attrs": {}
+    },
+    "listeners-summary": {
+      "tag": "p",
+      "attrs": {}
+    },
+    "listener-participants": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "voice-mini": {
+      "tag": "div",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "voice-mini-mic": {
+      "tag": "button",
+      "attrs": {
+        "data-action": "voice-mic"
+      }
+    },
+    "voice-mini-mic-icon": {
+      "tag": "use",
+      "attrs": {}
+    },
+    "action-dialog": {
+      "tag": "dialog",
+      "attrs": {}
+    },
+    "dialog-form": {
+      "tag": "form",
+      "attrs": {}
+    },
+    "dialog-title": {
+      "tag": "h2",
+      "attrs": {}
+    },
+    "dialog-description": {
+      "tag": "p",
+      "attrs": {}
+    },
+    "dialog-input-label": {
+      "tag": "label",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "dialog-input": {
+      "tag": "input",
+      "attrs": {
+        "type": "text",
+        "hidden": null
+      }
+    },
+    "dialog-select-label": {
+      "tag": "label",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "dialog-select": {
+      "tag": "select",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "dialog-submit": {
+      "tag": "button",
+      "attrs": {
+        "type": "submit"
+      }
+    },
+    "session-notice": {
+      "tag": "section",
+      "attrs": {}
+    },
+    "session-status": {
+      "tag": "span",
+      "attrs": {}
+    },
+    "session-profile": {
+      "tag": "div",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "session-profile-photo": {
+      "tag": "span",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "session-profile-initial": {
+      "tag": "span",
+      "attrs": {}
+    },
+    "session-profile-name": {
+      "tag": "strong",
+      "attrs": {}
+    },
+    "session-profile-handle": {
+      "tag": "span",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "session-title": {
+      "tag": "h1",
+      "attrs": {}
+    },
+    "session-description": {
+      "tag": "p",
+      "attrs": {}
+    },
+    "write-access-notice": {
+      "tag": "dialog",
+      "attrs": {}
+    },
+    "write-access-title": {
+      "tag": "h2",
+      "attrs": {}
+    },
+    "write-access-description": {
+      "tag": "p",
+      "attrs": {}
+    },
+    "write-access-status": {
+      "tag": "p",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "write-access-dismiss": {
+      "tag": "button",
+      "attrs": {
+        "type": "button"
+      }
+    },
+    "partner-join-form": {
+      "tag": "form",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "partner-join-password": {
+      "tag": "input",
+      "attrs": {
+        "type": "password"
+      }
+    },
+    "partner-join-error": {
+      "tag": "p",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "partner-join-button": {
+      "tag": "button",
+      "attrs": {
+        "type": "submit"
+      }
+    },
+    "partner-join-label": {
+      "tag": "span",
+      "attrs": {}
+    },
+    "session-steps": {
+      "tag": "ol",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "session-primary": {
+      "tag": "button",
+      "attrs": {
+        "type": "button"
+      }
+    },
+    "session-primary-icon": {
+      "tag": "use",
+      "attrs": {}
+    },
+    "session-primary-label": {
+      "tag": "span",
+      "attrs": {}
+    },
+    "session-audio-note": {
+      "tag": "p",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "session-secondary": {
+      "tag": "button",
+      "attrs": {
+        "type": "button",
+        "hidden": null
+      }
+    },
+    "session-hint": {
+      "tag": "p",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "session-cover": {
+      "tag": "div",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "session-track": {
+      "tag": "div",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "session-track-status": {
+      "tag": "span",
+      "attrs": {}
+    },
+    "session-track-title": {
+      "tag": "strong",
+      "attrs": {}
+    },
+    "session-track-meta": {
+      "tag": "p",
+      "attrs": {}
+    },
+    "session-empty": {
+      "tag": "div",
+      "attrs": {}
+    },
+    "toast": {
+      "tag": "div",
+      "attrs": {
+        "hidden": null
+      }
+    },
+    "music-audio": {
+      "tag": "audio",
+      "attrs": {}
+    },
+    "voice-audios": {
+      "tag": "div",
+      "attrs": {
+        "hidden": null
+      }
+    }
+  },
+  "actions": [
+    "cancel-dialog",
+    "clear-history",
+    "clear-queue",
+    "clear-search",
+    "close-chat",
+    "close-listeners",
+    "close-voice",
+    "collapse-player",
+    "create-playlist",
+    "delete-playlist",
+    "expand-player",
+    "fullscreen",
+    "join-listening",
+    "join-voice",
+    "leave-voice",
+    "mute-music",
+    "open-chat",
+    "open-listeners",
+    "open-lyrics",
+    "open-settings",
+    "open-voice",
+    "play-music-artist",
+    "play-music-collection",
+    "play-pause",
+    "play-playlist",
+    "queue-playlist",
+    "queue-track",
+    "reconnect",
+    "remove-history",
+    "remove-queue",
+    "remove-song",
+    "rename-playlist",
+    "restart-track",
+    "save-current",
+    "save-track",
+    "share-current",
+    "share-track",
+    "skip-track",
+    "sleep-focus",
+    "stop-room",
+    "toggle-passcode",
+    "voice-join-policy",
+    "voice-mic",
+    "voice-settings",
+    "voice-speaker",
+    "workspace-back",
+    "write-access"
+  ],
+  "permissions": [
+    "clear-queue|control",
+    "play-music-artist|control",
+    "play-pause|control",
+    "play-pause|control",
+    "play-playlist|control",
+    "queue-playlist|play",
+    "restart-track|control",
+    "skip-track|control",
+    "stop-room|control",
+    "|control",
+    "|settings",
+    "|settings"
+  ]
+}
